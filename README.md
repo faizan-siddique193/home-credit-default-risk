@@ -395,6 +395,19 @@ Invoke-RestMethod http://localhost:3000/api/health
 The API container applies Alembic migrations before starting Uvicorn. The
 browser UI is available at `http://localhost:3000`, and the API at
 `http://localhost:8000`. Compose routes browser requests through the same-origin `/api` proxy.
+The [container image workflow](.github/workflows/publish-container-images.yml)
+publishes the API and web images to GitHub Container Registry on pushes to
+`main` and version tags. After the first publish, set both package visibilities
+to **Public** in the repository's Packages settings to allow anonymous pulls.
+Then run the published images with:
+
+```powershell
+docker compose pull
+docker compose up -d --wait
+```
+
+The Compose file still includes build settings, so `docker compose up --build`
+builds the images locally instead.
 
 ## Automated quality checks
 
@@ -490,7 +503,7 @@ training partition. The unlabeled application test file is unnecessary for evalu
 - [Compact group rates](reports/application_ablations/v1/compact_group_rates.csv) and [group gaps](reports/application_ablations/v1/compact_group_gaps.csv)
 - [Local scoring screenshot](docs/screenshots/applicant-comparison.png)
 - [Compose and deployment evidence](docs/verification.md)
-- [GitHub Pages demo](https://hayat-ishfaq.github.io/Home-Credit/)
+- [GitHub Pages demo](https://faizan-siddique193.github.io/home-credit-default-risk/)
 
 The Pages export serves the interface at the repository base path and displays its
 offline status. Authenticated scoring runs locally and through Docker Compose.
