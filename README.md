@@ -397,17 +397,18 @@ browser UI is available at `http://localhost:3000`, and the API at
 `http://localhost:8000`. Compose routes browser requests through the same-origin `/api` proxy.
 The [container image workflow](.github/workflows/publish-container-images.yml)
 publishes the API and web images to GitHub Container Registry on pushes to
-`main` and version tags. After the first publish, set both package visibilities
-to **Public** in the repository's Packages settings to allow anonymous pulls.
-Then run the published images with:
+`main` and version tags. The packages are private, so authenticate to GHCR with
+a personal access token (classic) that has `read:packages` before pulling:
 
 ```powershell
+docker login ghcr.io -u faizan-siddique193
 docker compose pull
 docker compose up -d --wait
 ```
 
 The Compose file still includes build settings, so `docker compose up --build`
-builds the images locally instead.
+builds the images locally instead. GitHub does not allow a package to be made
+private again after it has been made public.
 
 ## Automated quality checks
 
