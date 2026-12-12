@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import Setting, User
+from backend.app.db.models import Setting
 from backend.app.schemas.settings import CostSettingsResponse, CostSettingsUpdate
 
 COST_SETTINGS_KEY = "cost_threshold"
@@ -44,7 +44,6 @@ def current_cost_settings(session: Session) -> CostSettingsResponse:
 
 def save_cost_settings(
     session: Session,
-    user: User,
     values: CostSettingsUpdate,
 ) -> CostSettingsResponse:
     latest = session.scalar(
@@ -59,13 +58,11 @@ def save_cost_settings(
         key=COST_SETTINGS_KEY,
         version=version,
         value=values.model_dump(mode="json"),
-        updated_by_user_id=user.id,
     )
     session.add(record)
     session.flush()
     return CostSettingsResponse(
         **values.model_dump(),
         version=version,
-        updated_by_user_id=user.id,
         updated_at=record.created_at,
     )

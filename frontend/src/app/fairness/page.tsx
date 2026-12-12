@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth, useHydrated } from "@/components/auth-provider";
 import { FairnessRateChart } from "@/components/fairness-rate-chart";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import {
@@ -59,13 +58,6 @@ function getLoadError(error: unknown): string {
 }
 
 export default function FairnessPage() {
-  const {
-    accessToken,
-    user,
-    isLoading: isAuthLoading,
-    refreshSession,
-  } = useAuth();
-  const hasMounted = useHydrated();
   const [fairnessInfo, setFairnessInfo] =
     useState<FairnessInformation | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -76,14 +68,7 @@ export default function FairnessPage() {
   const [metric, setMetric] = useState<FairnessMetric>("approval_rate");
   const [retryNumber, setRetryNumber] = useState(0);
 
-  const canViewFairness = user?.role === "admin" || user?.role === "risk_manager";
-
   useEffect(() => {
-    const token = accessToken ?? "";
-    if (!token || !canViewFairness || user?.must_change_password) {
-      return;
-    }
-
     const controller = new AbortController();
     let active = true;
 
@@ -91,19 +76,9 @@ export default function FairnessPage() {
       setIsLoading(true);
       setError("");
       try {
-        let response: FairnessInformation;
-        try {
-          response = await apiRequest<FairnessInformation>("/fairness", {
-            accessToken: token,
-            signal: controller.signal,
-          });
-        } catch (requestError) {
-          if (!(requestError instanceof ApiError) || requestError.status !== 401) {
-            throw requestError;
-          }
-          await refreshSession();
-          return;
-        }
+        const response = await apiRequest<FairnessInformation>("/fairness", {
+          signal: controller.signal,
+        });
         if (active) {
           setFairnessInfo(response);
         }
@@ -123,13 +98,7 @@ export default function FairnessPage() {
       active = false;
       controller.abort();
     };
-  }, [
-    accessToken,
-    canViewFairness,
-    refreshSession,
-    retryNumber,
-    user?.must_change_password,
-  ]);
+  }, [retryNumber]);
 
   const selectedGroups = fairnessInfo?.group_metrics
     .filter(
@@ -161,34 +130,7 @@ export default function FairnessPage() {
         </p>
       </header>
 
-      {!hasMounted || isAuthLoading ? (
-        <section className="model-message" role="status">
-          Checking your session…
-        </section>
-      ) : !user ? (
-        <section className="model-message" aria-labelledby="fairness-signin-title">
-          <h2 id="fairness-signin-title">Sign in to view the fairness audit</h2>
-          <p>
-            This aggregate audit is restricted to Admins and Risk Managers.
-            Sign in using the workspace header to continue.
-          </p>
-        </section>
-      ) : !canViewFairness ? (
-        <section className="model-message model-message-error" role="alert">
-          <h2>Access restricted</h2>
-          <p>
-            The fairness audit is available only to Admins and Risk Managers.
-          </p>
-        </section>
-      ) : user.must_change_password ? (
-        <section className="model-message" aria-labelledby="fairness-password-title">
-          <h2 id="fairness-password-title">Password change required</h2>
-          <p>
-            Change your initial password using the account control in the
-            workspace header before viewing protected information.
-          </p>
-        </section>
-      ) : isLoading ? (
+      {isLoading ? (
         <section className="model-message" role="status">
           Loading verified fairness reports…
         </section>

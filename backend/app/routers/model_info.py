@@ -18,7 +18,7 @@ from backend.app.schemas.model_info import (
     ModelInformationResponse,
     ModelVariantMetrics,
 )
-from backend.app.security.authorization import require_roles
+from backend.app.security.authorization import public_endpoint
 
 router = APIRouter(tags=["model information", "fairness"])
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -198,7 +198,7 @@ def _model_metadata(request: Request) -> Mapping[str, Any]:
 @router.get(
     "/models",
     response_model=ModelInformationResponse,
-    dependencies=[require_roles("admin", "risk_manager", "analyst")],
+    dependencies=[public_endpoint()],
 )
 def get_model_information(request: Request) -> ModelInformationResponse:
     model_metadata = _model_metadata(request)
@@ -315,7 +315,7 @@ def get_model_information(request: Request) -> ModelInformationResponse:
 @router.get(
     "/fairness",
     response_model=FairnessInformationResponse,
-    dependencies=[require_roles("admin", "risk_manager")],
+    dependencies=[public_endpoint()],
 )
 def get_fairness_information() -> FairnessInformationResponse:
     report = _read_json_object(FAIRNESS_REPORT_PATH, "Fairness report")

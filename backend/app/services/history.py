@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import Application, ModelVersion, Prediction, User
+from backend.app.db.models import Application, ModelVersion, Prediction
 from backend.app.schemas.score import ScoreResponse
 
 HistorySource = Literal["single", "compare", "batch"]
@@ -84,7 +84,6 @@ def _model_version(
 
 def record_predictions(
     session: Session,
-    user: User,
     model_metadata: Mapping[str, Any] | None,
     applicant: Mapping[str, Any],
     results: list[ScoreResponse],
@@ -108,7 +107,6 @@ def record_predictions(
     ).encode("utf-8")
     application = Application(
         applicant_hash=hashlib.sha256(canonical_input).hexdigest(),
-        submitted_by_user_id=user.id,
     )
     session.add(application)
     session.flush()
@@ -124,7 +122,6 @@ def record_predictions(
         session.add(
             Prediction(
                 application_id=application.id,
-                scored_by_user_id=user.id,
                 batch_job_id=batch_job_id,
                 model_version_id=model_version.id,
                 source=source,

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type { PredictionHistoryDetail } from "@/lib/history-types";
 
@@ -30,29 +29,13 @@ function getLoadError(error: unknown): string {
 
 export default function HistoryDetailPage() {
   const predictionId = useSearchParams().get("id") ?? "";
-  const {
-    accessToken,
-    user,
-    isLoading: isAuthLoading,
-    refreshSession,
-  } = useAuth();
-  const hasMounted = useHydrated();
   const [record, setRecord] = useState<PredictionHistoryDetail | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [retryNumber, setRetryNumber] = useState(0);
 
-  const canViewHistory =
-    user?.role === "analyst" || user?.role === "risk_manager";
-
   useEffect(() => {
-    const token = accessToken ?? "";
-    if (
-      !token ||
-      !predictionId ||
-      !canViewHistory ||
-      user?.must_change_password
-    ) {
+    if (!predictionId) {
       return;
     }
 
@@ -63,22 +46,10 @@ export default function HistoryDetailPage() {
       setIsLoading(true);
       setError("");
       try {
-        let response: PredictionHistoryDetail;
-        try {
-          response = await apiRequest<PredictionHistoryDetail>(
-            `/predictions/${encodeURIComponent(predictionId)}`,
-            { accessToken: token, signal: controller.signal },
-          );
-        } catch (requestError) {
-          if (
-            !(requestError instanceof ApiError) ||
-            requestError.status !== 401
-          ) {
-            throw requestError;
-          }
-          await refreshSession();
-          return;
-        }
+        const response = await apiRequest<PredictionHistoryDetail>(
+          `/predictions/${encodeURIComponent(predictionId)}`,
+          { signal: controller.signal },
+        );
         if (active) {
           setRecord(response);
         }
@@ -98,14 +69,7 @@ export default function HistoryDetailPage() {
       active = false;
       controller.abort();
     };
-  }, [
-    accessToken,
-    canViewHistory,
-    predictionId,
-    refreshSession,
-    retryNumber,
-    user?.must_change_password,
-  ]);
+  }, [predictionId, retryNumber]);
 
   return (
     <div className="history-page">
@@ -115,34 +79,7 @@ export default function HistoryDetailPage() {
         <p>Read-only summary of the saved prediction and its explanations.</p>
       </header>
 
-      {!hasMounted || isAuthLoading ? (
-        <section className="model-message" role="status">
-          Checking your session…
-        </section>
-      ) : !user ? (
-        <section className="model-message" aria-labelledby="detail-signin-title">
-          <h2 id="detail-signin-title">Sign in to view prediction details</h2>
-          <p>Use the Sign in control in the workspace header to continue.</p>
-        </section>
-      ) : user.must_change_password ? (
-        <section
-          className="model-message"
-          aria-labelledby="detail-password-title"
-        >
-          <h2 id="detail-password-title">Password change required</h2>
-          <p>
-            Change your initial password using the account control in the
-            workspace header before viewing protected information.
-          </p>
-        </section>
-      ) : !canViewHistory ? (
-        <section className="model-message" aria-labelledby="detail-access-title">
-          <h2 id="detail-access-title">History access is restricted</h2>
-          <p>
-            Prediction history is available to Analysts and Risk Managers.
-          </p>
-        </section>
-      ) : isLoading ? (
+      {isLoading ? (
         <section className="model-message" role="status">
           Loading prediction details…
         </section>

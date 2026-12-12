@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AuthControls } from "@/components/auth-controls";
-import { useAuth } from "@/components/auth-provider";
 
 const navigation = [
   { label: "Overview", href: "/", icon: "overview" },
@@ -15,7 +13,6 @@ const navigation = [
   { label: "Cost & threshold", href: "/settings/cost", icon: "cost" },
   { label: "Fairness", href: "/fairness", icon: "fairness" },
   { label: "Model information", href: "/models", icon: "models" },
-  { label: "Admin", href: "/admin/users", icon: "admin" },
 ] as const;
 
 function NavIcon({ name }: { name: (typeof navigation)[number]["icon"] }) {
@@ -101,19 +98,12 @@ function NavIcon({ name }: { name: (typeof navigation)[number]["icon"] }) {
           <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
         </svg>
       );
-    case "admin":
-      return (
-        <svg {...common}>
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-        </svg>
-      );
   }
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { user } = useAuth();
 
   return (
     <div className="app-frame">
@@ -136,17 +126,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <p className="nav-label">WORKSPACE</p>
         <nav aria-label="Main navigation" id="main-navigation">
           <ul className="nav-list">
-            {navigation
-              .filter(
-                (item) =>
-                  item.href !== "/admin/users" ||
-                  (user?.role === "admin" && !user.must_change_password),
-              )
-              .map((item) => {
+            {navigation.map((item) => {
                 const isActive =
-                  item.href === "/admin/users"
-                    ? pathname.startsWith("/admin/")
-                    : item.href === "/"
+                  item.href === "/"
                     ? pathname === "/"
                     : pathname === item.href ||
                       pathname.startsWith(`${item.href}/`);
@@ -188,7 +170,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <span className="topbar-title">Home Credit default-risk lab</span>
           <div className="topbar-actions">
-            <AuthControls />
             <span className="workspace-tag">
               <span aria-hidden="true" className="workspace-tag-dot" />
               Public dataset
@@ -199,7 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="main-content" id="main-content">
           {process.env.NEXT_PUBLIC_STATIC_DEMO === "true" && (
             <p className="static-demo-banner" role="status">
-              Backend offline on this static demo. Sign-in and scoring require the local or Compose deployment.
+              Backend offline on this static demo. Scoring requires the local or Compose deployment.
             </p>
           )}
           {children}

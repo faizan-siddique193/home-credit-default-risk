@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type {
   PredictionHistoryItem,
@@ -51,13 +50,6 @@ function getLoadError(error: unknown): string {
 }
 
 export default function HistoryPage() {
-  const {
-    accessToken,
-    user,
-    isLoading: isAuthLoading,
-    refreshSession,
-  } = useAuth();
-  const hasMounted = useHydrated();
   const [history, setHistory] = useState<PredictionHistoryPage | null>(null);
   const [filters, setFilters] = useState<HistoryFilters>(emptyFilters);
   const [draftFilters, setDraftFilters] =
@@ -68,15 +60,7 @@ export default function HistoryPage() {
   const [filterError, setFilterError] = useState("");
   const [retryNumber, setRetryNumber] = useState(0);
 
-  const canViewHistory =
-    user?.role === "analyst" || user?.role === "risk_manager";
-
   useEffect(() => {
-    const token = accessToken ?? "";
-    if (!token || !canViewHistory || user?.must_change_password) {
-      return;
-    }
-
     const controller = new AbortController();
     let active = true;
 
@@ -100,22 +84,10 @@ export default function HistoryPage() {
       }
 
       try {
-        let response: PredictionHistoryPage;
-        try {
-          response = await apiRequest<PredictionHistoryPage>(
-            `/predictions?${params.toString()}`,
-            { accessToken: token, signal: controller.signal },
-          );
-        } catch (requestError) {
-          if (
-            !(requestError instanceof ApiError) ||
-            requestError.status !== 401
-          ) {
-            throw requestError;
-          }
-          await refreshSession();
-          return;
-        }
+        const response = await apiRequest<PredictionHistoryPage>(
+          `/predictions?${params.toString()}`,
+          { signal: controller.signal },
+        );
         if (active) {
           setHistory(response);
         }
@@ -135,15 +107,7 @@ export default function HistoryPage() {
       active = false;
       controller.abort();
     };
-  }, [
-    accessToken,
-    canViewHistory,
-    filters,
-    page,
-    refreshSession,
-    retryNumber,
-    user?.must_change_password,
-  ]);
+  }, [filters, page, retryNumber]);
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -185,34 +149,6 @@ export default function HistoryPage() {
         </p>
       </header>
 
-      {!hasMounted || isAuthLoading ? (
-        <section className="model-message" role="status">
-          Checking your session…
-        </section>
-      ) : !user ? (
-        <section className="model-message" aria-labelledby="history-signin-title">
-          <h2 id="history-signin-title">Sign in to view prediction history</h2>
-          <p>Use the Sign in control in the workspace header to continue.</p>
-        </section>
-      ) : user.must_change_password ? (
-        <section
-          className="model-message"
-          aria-labelledby="history-password-title"
-        >
-          <h2 id="history-password-title">Password change required</h2>
-          <p>
-            Change your initial password using the account control in the
-            workspace header before viewing protected information.
-          </p>
-        </section>
-      ) : !canViewHistory ? (
-        <section className="model-message" aria-labelledby="history-access-title">
-          <h2 id="history-access-title">History access is restricted</h2>
-          <p>
-            Prediction history is available to Analysts and Risk Managers.
-          </p>
-        </section>
-      ) : (
         <>
           <section
             aria-labelledby="history-filters-title"
@@ -428,7 +364,6 @@ export default function HistoryPage() {
             </section>
           ) : null}
         </>
-      )}
     </div>
   );
 }

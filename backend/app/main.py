@@ -11,12 +11,8 @@ from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy.orm import Session
 
-from .db.models import BatchJob, ModelVersion, User
+from .db.models import BatchJob, ModelVersion
 from .db.session import get_session
-from .routers.api_keys import router as api_keys_router
-from .routers.admin_users import router as admin_users_router
-from .routers.audit import router as audit_router
-from .routers.auth import router as auth_router
 from .routers.history import router as history_router
 from .routers.model_info import router as model_info_router
 from .routers.settings import router as settings_router
@@ -33,11 +29,8 @@ from .schemas.score import (
     ScoreResponse,
     ScoreVariant,
 )
-from .security.auth import get_current_user
 from .security.authorization import (
     public_endpoint,
-    require_roles,
-    validate_route_permissions,
 )
 from .services.history import record_predictions
 from .services.audit import record_audit_event
@@ -78,10 +71,6 @@ form_model_loader = ModelLoader(PROJECT_ROOT / "models" / "app_input" / "v1")
 form_scoring_service = ScoringService(form_model_loader)
 app.state.model_loader = model_loader
 app.state.form_model_loader = form_model_loader
-app.include_router(audit_router)
-app.include_router(api_keys_router)
-app.include_router(admin_users_router)
-app.include_router(auth_router)
 app.include_router(history_router)
 app.include_router(model_info_router)
 app.include_router(settings_router)
@@ -90,7 +79,7 @@ app.include_router(settings_router)
 @app.get(
     "/openapi.json",
     include_in_schema=False,
-    dependencies=[require_roles("admin", "risk_manager", "analyst")],
+    dependencies=[public_endpoint()],
 )
 def openapi_schema() -> JSONResponse:
     return JSONResponse(app.openapi())
@@ -99,7 +88,7 @@ def openapi_schema() -> JSONResponse:
 @app.get(
     "/docs",
     include_in_schema=False,
-    dependencies=[require_roles("admin", "risk_manager", "analyst")],
+    dependencies=[public_endpoint()],
 )
 def swagger_docs() -> HTMLResponse:
     return get_swagger_ui_html(
@@ -111,7 +100,7 @@ def swagger_docs() -> HTMLResponse:
 @app.get(
     "/redoc",
     include_in_schema=False,
-    dependencies=[require_roles("admin", "risk_manager", "analyst")],
+    dependencies=[public_endpoint()],
 )
 def redoc_docs() -> HTMLResponse:
     return get_redoc_html(
@@ -137,11 +126,7 @@ def health() -> dict[str, str]:
     "/score/schema",
     response_model=ScoreInputSchemaResponse,
     dependencies=[
-        require_roles(
-            "risk_manager",
-            "analyst",
-            api_key_scope="batch",
-        )
+        public_endpoint()
     ],
 )
 def score_input_schema(
@@ -228,11 +213,10 @@ def score_input_schema(
     name="score",
     summary="Score an applicant's credit risk",
     description="Accepts an applicant's data and returns a credit risk score.",
-    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="score")],
+    dependencies=[public_endpoint()],
 )
 def score(
     request: ScoreRequest,
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> ScoreResponse:
     """Return an aggregate calibrated default probability for one applicant."""
@@ -241,7 +225,6 @@ def score(
         result = scoring_service.score(request, cost_settings.threshold)
         record_predictions(
             session,
-            user,
             model_loader.metadata,
             request.applicant,
             [result],
@@ -262,11 +245,10 @@ def score(
         "Scores the validated 14-field form with a separate research candidate. "
         "This model is not approved for lending decisions."
     ),
-    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="score")],
+    dependencies=[public_endpoint()],
 )
 def predict_form_applicant(
     payload: FormScoreRequest,
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> ScoreResponse:
     """Score one validated form applicant with the compact research model."""
@@ -277,7 +259,6 @@ def predict_form_applicant(
         )
         record_predictions(
             session,
-            user,
             form_model_loader.metadata,
             applicant,
             [result],
@@ -292,16 +273,15 @@ def predict_form_applicant(
 @app.post(
     "/predict/compare",
     response_model=ScoreCompareResponse,
-    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="score")],
+    dependencies=[public_endpoint()],
 )
 def compare_form_applicant(
     payload: FormCompareRequest,
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> ScoreCompareResponse:
     applicant = payload.applicant.model_dump()
     result = form_scoring_service.compare(applicant)
-    record_predictions(session, user, form_model_loader.metadata, applicant,
+    record_predictions(session, form_model_loader.metadata, applicant,
                        [result.standard, result.thin_file], "compare")
     session.commit()
     return result
@@ -312,11 +292,10 @@ def compare_form_applicant(
     response_model=ScoreCompareResponse,
     name="score_compare",
     summary="Compare standard and thin-file scores",
-    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="score")],
+    dependencies=[public_endpoint()],
 )
 def score_compare(
     request: ScoreCompareRequest,
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> ScoreCompareResponse:
     """Return scores from both model variants for the same applicant."""
@@ -325,7 +304,6 @@ def score_compare(
         result = scoring_service.compare(request.applicant, cost_settings.threshold)
         record_predictions(
             session,
-            user,
             model_loader.metadata,
             request.applicant,
             [result.standard, result.thin_file],
@@ -342,12 +320,11 @@ def score_compare(
     response_model=BatchScoreResponse,
     name="score_batch",
     summary="Score a batch of applicants",
-    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="batch")],
+    dependencies=[public_endpoint()],
 )
 def score_batch(
     payload: BatchScoreRequest,
     http_request: Request,
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> BatchScoreResponse:
     """Score one to 100 applicants with the requested model variant."""
@@ -356,7 +333,6 @@ def score_batch(
         result = scoring_service.score_batch(payload, cost_settings.threshold)
         now = datetime.now(timezone.utc)
         batch_job = BatchJob(
-            user_id=user.id,
             status="completed",
             total_count=len(result.results),
             success_count=len(result.results),
@@ -370,7 +346,6 @@ def score_batch(
             http_request,
             action="batch.scoring.succeeded",
             target=str(batch_job.id),
-            user_id=user.id,
             details={
                 "variant": payload.variant,
                 "applicant_count": len(payload.applicants),
@@ -380,7 +355,6 @@ def score_batch(
         for applicant, prediction in zip(payload.applicants, result.results):
             record_predictions(
                 session,
-                user,
                 model_loader.metadata,
                 applicant,
                 [prediction],
@@ -396,7 +370,6 @@ def score_batch(
             http_request,
             action="batch.scoring.failed",
             target="batch",
-            user_id=user.id,
             details={
                 "variant": payload.variant,
                 "applicant_count": len(payload.applicants),
@@ -406,4 +379,3 @@ def score_batch(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-validate_route_permissions(app.routes)

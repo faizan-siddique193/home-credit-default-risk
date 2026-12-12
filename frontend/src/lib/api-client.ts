@@ -5,7 +5,6 @@ export type ApiErrorBody = {
 };
 
 const statusMessages: Record<number, string> = {
-  401: "Your session has expired. Sign in again to continue.",
   403: "You do not have access to this page.",
   422: "Some submitted fields are invalid. Review the form and try again.",
   429: "Too many requests. Please wait a moment.",
@@ -22,9 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-type ApiRequestOptions = RequestInit & {
-  accessToken?: string;
-};
+type ApiRequestOptions = RequestInit;
 
 function getErrorMessage(status: number): string {
   if (statusMessages[status]) {
@@ -40,7 +37,7 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
-  const { accessToken, headers: requestHeaders, ...requestOptions } = options;
+  const { headers: requestHeaders, ...requestOptions } = options;
   if (process.env.NEXT_PUBLIC_STATIC_DEMO === "true") {
     throw new ApiError("Backend offline on this static demo.", 503, null);
   }
@@ -55,9 +52,6 @@ export async function apiRequest<T>(
   const headers = new Headers(requestHeaders);
 
   headers.set("Accept", "application/json");
-  if (accessToken) {
-    headers.set("Authorization", `Bearer ${accessToken}`);
-  }
   if (
     requestOptions.body &&
     !(requestOptions.body instanceof FormData) &&
@@ -69,7 +63,6 @@ export async function apiRequest<T>(
   const response = await fetch(url, {
     ...requestOptions,
     headers,
-    credentials: requestOptions.credentials ?? "include",
     cache: "no-store",
   });
 

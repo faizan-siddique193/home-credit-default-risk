@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
-import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import {
   BatchCsvError,
@@ -54,13 +53,6 @@ function downloadCsv(filename: string, contents: string) {
 }
 
 export default function BatchPage() {
-  const {
-    accessToken,
-    user,
-    isLoading: isAuthLoading,
-    refreshSession,
-  } = useAuth();
-  const hasMounted = useHydrated();
   const [variant, setVariant] =
     useState<BatchInputSchema["variant"]>("standard");
   const [schema, setSchema] = useState<BatchInputSchema | null>(null);
@@ -75,16 +67,9 @@ export default function BatchPage() {
   const [scoredRows, setScoredRows] = useState<ScoredRow[] | null>(null);
   const [retryNumber, setRetryNumber] = useState(0);
 
-  const canScore =
-    user?.role === "analyst" || user?.role === "risk_manager";
   const activeSchema = schema?.variant === variant ? schema : null;
 
   useEffect(() => {
-    const token = accessToken ?? "";
-    if (!token || !canScore || user?.must_change_password) {
-      return;
-    }
-
     const controller = new AbortController();
     let active = true;
 
@@ -92,22 +77,10 @@ export default function BatchPage() {
       setSchemaLoading(true);
       setSchemaError("");
       try {
-        let response: BatchInputSchema;
-        try {
-          response = await apiRequest<BatchInputSchema>(
-            `/score/schema?variant=${variant}`,
-            { accessToken: token, signal: controller.signal },
-          );
-        } catch (requestError) {
-          if (
-            !(requestError instanceof ApiError) ||
-            requestError.status !== 401
-          ) {
-            throw requestError;
-          }
-          await refreshSession();
-          return;
-        }
+        const response = await apiRequest<BatchInputSchema>(
+          `/score/schema?variant=${variant}`,
+          { signal: controller.signal },
+        );
         if (active) {
           setSchema(response);
         }
@@ -127,14 +100,7 @@ export default function BatchPage() {
       active = false;
       controller.abort();
     };
-  }, [
-    accessToken,
-    canScore,
-    refreshSession,
-    retryNumber,
-    user?.must_change_password,
-    variant,
-  ]);
+  }, [retryNumber, variant]);
 
   function changeVariant(value: string) {
     if (value !== "standard" && value !== "thin_file") {
@@ -198,9 +164,6 @@ export default function BatchPage() {
 
   async function scoreBatch() {
     if (
-      !accessToken ||
-      !canScore ||
-      user?.must_change_password ||
       !activeSchema ||
       !parsed?.rows.length ||
       scoring
@@ -211,27 +174,13 @@ export default function BatchPage() {
     setScoreError("");
     setScoredRows(null);
     try {
-      let response: BatchResponse;
-      try {
-        response = await apiRequest<BatchResponse>("/score/batch", {
-          method: "POST",
-          accessToken,
-          body: JSON.stringify({
-            variant,
-            applicants: parsed.rows.map((row) => row.applicant),
-          }),
-        });
-      } catch (requestError) {
-        if (
-          !(requestError instanceof ApiError) ||
-          requestError.status !== 401
-        ) {
-          throw requestError;
-        }
-        await refreshSession();
-        setScoreError("Your session was refreshed. Review the file and score again.");
-        return;
-      }
+      const response = await apiRequest<BatchResponse>("/score/batch", {
+        method: "POST",
+        body: JSON.stringify({
+          variant,
+          applicants: parsed.rows.map((row) => row.applicant),
+        }),
+      });
       if (response.results.length !== parsed.rows.length) {
         throw new Error(
           "The service returned a different number of results than submitted rows.",
@@ -332,32 +281,7 @@ export default function BatchPage() {
         </p>
       </header>
 
-      {!hasMounted || isAuthLoading ? (
-        <section className="model-message" role="status">
-          Checking your session…
-        </section>
-      ) : !user ? (
-        <section className="model-message" aria-labelledby="batch-signin-title">
-          <h2 id="batch-signin-title">Sign in to score a batch</h2>
-          <p>Use the Sign in control in the workspace header to continue.</p>
-        </section>
-      ) : user.must_change_password ? (
-        <section
-          className="model-message"
-          aria-labelledby="batch-password-title"
-        >
-          <h2 id="batch-password-title">Password change required</h2>
-          <p>
-            Change your initial password using the account control in the
-            workspace header before scoring a batch.
-          </p>
-        </section>
-      ) : !canScore ? (
-        <section className="model-message" aria-labelledby="batch-access-title">
-          <h2 id="batch-access-title">Batch scoring is restricted</h2>
-          <p>Only Analysts and Risk Managers can score batches.</p>
-        </section>
-      ) : schemaLoading && !activeSchema ? (
+      {schemaLoading && !activeSchema ? (
         <section className="model-message" role="status">
           Loading the active model input schema…
         </section>

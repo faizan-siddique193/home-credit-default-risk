@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { ThresholdCostChart } from "@/components/threshold-cost-chart";
-import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type { CostThresholdAnalysis } from "@/lib/cost-analysis-types";
 
@@ -44,13 +43,6 @@ function formatUpdatedAt(value: string | null): string {
 }
 
 export default function CostSettingsPage() {
-  const {
-    accessToken,
-    user,
-    isLoading: isAuthLoading,
-    refreshSession,
-  } = useAuth();
-  const hasMounted = useHydrated();
   const [settings, setSettings] = useState<CostSettings | null>(null);
   const [analysis, setAnalysis] = useState<CostThresholdAnalysis | null>(null);
   const [threshold, setThreshold] = useState<number | null>(null);
@@ -65,17 +57,7 @@ export default function CostSettingsPage() {
   const [saveNotice, setSaveNotice] = useState("");
   const [retryNumber, setRetryNumber] = useState(0);
 
-  const canView = ["admin", "risk_manager", "analyst"].includes(
-    user?.role ?? "",
-  );
-  const canSave = user?.role === "risk_manager";
-
   useEffect(() => {
-    const token = accessToken ?? "";
-    if (!token || !canView || user?.must_change_password) {
-      return;
-    }
-
     const controller = new AbortController();
     let active = true;
 
@@ -83,22 +65,9 @@ export default function CostSettingsPage() {
       setSettingsLoading(true);
       setSettingsError("");
       try {
-        let response: CostSettings;
-        try {
-          response = await apiRequest<CostSettings>("/settings/cost", {
-            accessToken: token,
-            signal: controller.signal,
-          });
-        } catch (requestError) {
-          if (
-            !(requestError instanceof ApiError) ||
-            requestError.status !== 401
-          ) {
-            throw requestError;
-          }
-          await refreshSession();
-          return;
-        }
+        const response = await apiRequest<CostSettings>("/settings/cost", {
+          signal: controller.signal,
+        });
         if (active) {
           setSettings(response);
           setThreshold(response.threshold);
@@ -120,20 +89,9 @@ export default function CostSettingsPage() {
       active = false;
       controller.abort();
     };
-  }, [
-    accessToken,
-    canView,
-    refreshSession,
-    retryNumber,
-    user?.must_change_password,
-  ]);
+  }, [retryNumber]);
 
   useEffect(() => {
-    const token = accessToken ?? "";
-    if (!token || !canView || user?.must_change_password) {
-      return;
-    }
-
     const controller = new AbortController();
     let active = true;
 
@@ -141,22 +99,10 @@ export default function CostSettingsPage() {
       setAnalysisLoading(true);
       setAnalysisError("");
       try {
-        let response: CostThresholdAnalysis;
-        try {
-          response = await apiRequest<CostThresholdAnalysis>(
-            `/settings/cost/analysis?variant=${variant}`,
-            { accessToken: token, signal: controller.signal },
-          );
-        } catch (requestError) {
-          if (
-            !(requestError instanceof ApiError) ||
-            requestError.status !== 401
-          ) {
-            throw requestError;
-          }
-          await refreshSession();
-          return;
-        }
+        const response = await apiRequest<CostThresholdAnalysis>(
+          `/settings/cost/analysis?variant=${variant}`,
+          { signal: controller.signal },
+        );
         if (active) {
           setAnalysis(response);
         }
@@ -176,14 +122,7 @@ export default function CostSettingsPage() {
       active = false;
       controller.abort();
     };
-  }, [
-    accessToken,
-    canView,
-    refreshSession,
-    retryNumber,
-    user?.must_change_password,
-    variant,
-  ]);
+  }, [retryNumber, variant]);
 
   const ratioValue = Number(costRatio);
   const validCostRatio =
@@ -209,17 +148,8 @@ export default function CostSettingsPage() {
     event.preventDefault();
     setSaveError("");
     setSaveNotice("");
-    if (!canSave) {
-      return;
-    }
     if (threshold === null || !validCostRatio) {
       setSaveError("Enter a positive finite cost ratio before saving.");
-      return;
-    }
-
-    const token = accessToken ?? "";
-    if (!token) {
-      setSaveError("Sign in again before saving settings.");
       return;
     }
 
@@ -227,7 +157,6 @@ export default function CostSettingsPage() {
     try {
       const response = await apiRequest<CostSettings>("/settings/cost", {
         method: "PUT",
-        accessToken: token,
         body: JSON.stringify({
           cost_ratio: ratioValue,
           threshold,
@@ -240,16 +169,7 @@ export default function CostSettingsPage() {
         `Saved as settings version ${response.version}. The new threshold applies to future scores; existing predictions keep their saved threshold.`,
       );
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        try {
-          await refreshSession();
-          setSaveError("Your session was refreshed. Review and save again.");
-        } catch (refreshError) {
-          setSaveError(getErrorMessage(refreshError, "Saving settings"));
-        }
-      } else {
-        setSaveError(getErrorMessage(error, "Saving settings"));
-      }
+      setSaveError(getErrorMessage(error, "Saving settings"));
     } finally {
       setSaving(false);
     }
@@ -266,32 +186,7 @@ export default function CostSettingsPage() {
         </p>
       </header>
 
-      {!hasMounted || isAuthLoading ? (
-        <section className="model-message" role="status">
-          Checking your session…
-        </section>
-      ) : !user ? (
-        <section className="model-message" aria-labelledby="cost-signin-title">
-          <h2 id="cost-signin-title">Sign in to view cost settings</h2>
-          <p>Use the Sign in control in the workspace header to continue.</p>
-        </section>
-      ) : user.must_change_password ? (
-        <section
-          className="model-message"
-          aria-labelledby="cost-password-title"
-        >
-          <h2 id="cost-password-title">Password change required</h2>
-          <p>
-            Change your initial password using the account control in the
-            workspace header before viewing protected settings.
-          </p>
-        </section>
-      ) : !canView ? (
-        <section className="model-message" aria-labelledby="cost-access-title">
-          <h2 id="cost-access-title">Settings access is restricted</h2>
-          <p>Your account cannot view these cost and threshold settings.</p>
-        </section>
-      ) : settingsLoading && !settings ? (
+      {settingsLoading && !settings ? (
         <section className="model-message" role="status">
           Loading current cost settings…
         </section>
@@ -393,27 +288,20 @@ export default function CostSettingsPage() {
               </label>
             </div>
 
-            {canSave ? (
-              <div className="cost-save-actions">
-                <button
-                  className="button button-primary"
-                  disabled={
-                    saving ||
-                    !validCostRatio ||
-                    threshold === null ||
-                    settingsLoading
-                  }
-                  type="submit"
-                >
-                  {saving ? "Saving…" : "Save settings"}
-                </button>
-              </div>
-            ) : (
-              <p className="cost-read-only-note">
-                You can explore thresholds, but only a Risk Manager can save
-                settings.
-              </p>
-            )}
+            <div className="cost-save-actions">
+              <button
+                className="button button-primary"
+                disabled={
+                  saving ||
+                  !validCostRatio ||
+                  threshold === null ||
+                  settingsLoading
+                }
+                type="submit"
+              >
+                {saving ? "Saving…" : "Save settings"}
+              </button>
+            </div>
             {saveError && (
               <p className="cost-error" role="alert">
                 {saveError}

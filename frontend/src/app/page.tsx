@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type { PredictionHistoryPage } from "@/lib/history-types";
 import type { ModelInformation } from "@/lib/model-info-types";
@@ -63,13 +62,6 @@ function getPredictionLabel(prediction: 0 | 1): string {
 }
 
 export default function Home() {
-  const {
-    accessToken,
-    user,
-    isLoading: isAuthLoading,
-    refreshSession,
-  } = useAuth();
-  const hasMounted = useHydrated();
   const [modelInfo, setModelInfo] = useState<ModelInformation | null>(null);
   const [settings, setSettings] = useState<CostSettings | null>(null);
   const [recentHistory, setRecentHistory] =
@@ -82,15 +74,7 @@ export default function Home() {
   const [historyError, setHistoryError] = useState("");
   const [retryNumber, setRetryNumber] = useState(0);
 
-  const canViewHistory =
-    user?.role === "analyst" || user?.role === "risk_manager";
-
   useEffect(() => {
-    const token = accessToken ?? "";
-    if (!token || user?.must_change_password) {
-      return;
-    }
-
     const controller = new AbortController();
     let active = true;
 
@@ -105,22 +89,9 @@ export default function Home() {
       onLoading();
       onError("");
       try {
-        let response: T;
-        try {
-          response = await apiRequest<T>(path, {
-            accessToken: token,
-            signal: controller.signal,
-          });
-        } catch (requestError) {
-          if (
-            !(requestError instanceof ApiError) ||
-            requestError.status !== 401
-          ) {
-            throw requestError;
-          }
-          await refreshSession();
-          return;
-        }
+        const response = await apiRequest<T>(path, {
+          signal: controller.signal,
+        });
         if (active) {
           onLoaded(response);
         }
@@ -152,28 +123,20 @@ export default function Home() {
       () => setSettingsLoading(false),
     );
 
-    if (canViewHistory) {
-      void loadResource<PredictionHistoryPage>(
-        "/predictions?page=1&page_size=5",
-        "Recent predictions",
-        () => setHistoryLoading(true),
-        setRecentHistory,
-        setHistoryError,
-        () => setHistoryLoading(false),
-      );
-    }
+    void loadResource<PredictionHistoryPage>(
+      "/predictions?page=1&page_size=5",
+      "Recent predictions",
+      () => setHistoryLoading(true),
+      setRecentHistory,
+      setHistoryError,
+      () => setHistoryLoading(false),
+    );
 
     return () => {
       active = false;
       controller.abort();
     };
-  }, [
-    accessToken,
-    canViewHistory,
-    refreshSession,
-    retryNumber,
-    user?.must_change_password,
-  ]);
+  }, [retryNumber]);
 
   function retryDashboard() {
     setRetryNumber((count) => count + 1);
@@ -230,21 +193,8 @@ export default function Home() {
             <p className="eyebrow">CURRENT CONFIGURATION</p>
             <h2 id="configuration-title">Active model and threshold</h2>
           </div>
-          <p>Read from authenticated API settings.</p>
+          <p>Read from the public API settings.</p>
         </div>
-        {!hasMounted || isAuthLoading ? (
-          <p className="dashboard-message" role="status">
-            Checking your session…
-          </p>
-        ) : !user ? (
-          <p className="dashboard-message">
-            Sign in to view the active model and decision threshold.
-          </p>
-        ) : user.must_change_password ? (
-          <p className="dashboard-message">
-            Change your initial password before viewing protected information.
-          </p>
-        ) : (
           <div className="dashboard-info-grid">
             <section
               aria-labelledby="dashboard-model-title"
@@ -326,7 +276,6 @@ export default function Home() {
               </Link>
             </section>
           </div>
-        )}
       </section>
 
       <section className="activity-panel" aria-labelledby="activity-title">
@@ -335,65 +284,18 @@ export default function Home() {
             <p className="eyebrow">YOUR WORKSPACE</p>
             <h2 id="activity-title">Recent predictions</h2>
           </div>
-          {canViewHistory && (
-            <Link className="text-link" href="/history">
-              View history <span aria-hidden="true">→</span>
-            </Link>
-          )}
+          <Link className="text-link" href="/history">
+            View history <span aria-hidden="true">→</span>
+          </Link>
         </div>
-        {!hasMounted || isAuthLoading ? (
-          <div className="empty-state" role="status">
-            <span className="empty-state-mark" aria-hidden="true">
-              …
-            </span>
-            <div>
-              <h3>Checking your session</h3>
-              <p>Recent predictions will appear when your account is ready.</p>
-            </div>
-          </div>
-        ) : !user ? (
-          <div className="empty-state">
-            <span className="empty-state-mark" aria-hidden="true">
-              —
-            </span>
-            <div>
-              <h3>Sign in to view saved predictions</h3>
-              <p>
-                Prediction history is private and is not shown to signed-out
-                visitors.
-              </p>
-            </div>
-          </div>
-        ) : user.must_change_password ? (
-          <div className="empty-state">
-            <span className="empty-state-mark" aria-hidden="true">
-              —
-            </span>
-            <div>
-              <h3>Password change required</h3>
-              <p>Change your initial password to access prediction history.</p>
-            </div>
-          </div>
-        ) : !canViewHistory ? (
-          <div className="empty-state">
-            <span className="empty-state-mark" aria-hidden="true">
-              —
-            </span>
-            <div>
-              <h3>History access is restricted</h3>
-              <p>
-                Recent predictions are available to Analysts and Risk Managers.
-              </p>
-            </div>
-          </div>
-        ) : historyLoading ? (
+        {historyLoading ? (
           <div className="empty-state" role="status">
             <span className="empty-state-mark" aria-hidden="true">
               …
             </span>
             <div>
               <h3>Loading recent predictions</h3>
-              <p>Retrieving your role-scoped prediction history.</p>
+              <p>Retrieving prediction history.</p>
             </div>
           </div>
         ) : historyError ? (

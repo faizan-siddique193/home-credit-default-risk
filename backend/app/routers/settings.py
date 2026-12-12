@@ -12,7 +12,6 @@ from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import User
 from backend.app.db.session import get_session
 from backend.app.schemas.settings import (
     CostSettingsResponse,
@@ -20,9 +19,7 @@ from backend.app.schemas.settings import (
     CostThresholdAnalysisResponse,
     CostThresholdPoint,
 )
-from backend.app.security.auth import get_current_user
-from backend.app.security.authorization import require_roles
-from backend.app.services.audit import record_audit_event
+from backend.app.security.authorization import public_endpoint
 from backend.app.services.settings import current_cost_settings, save_cost_settings
 
 router = APIRouter(prefix="/settings", tags=["settings"])
@@ -33,9 +30,6 @@ THRESHOLD_ANALYSIS_PATH = (
 THRESHOLD_SWEEP_PATH = (
     PROJECT_ROOT / "reports" / "threshold_analysis" / "v1" / "threshold_sweep.csv"
 )
-_COST_ANALYSIS_ROLES = ("admin", "risk_manager", "analyst")
-
-
 def _cost_analysis_unavailable() -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -176,7 +170,7 @@ def _threshold_analysis(
 @router.get(
     "/cost",
     response_model=CostSettingsResponse,
-    dependencies=[require_roles("admin", "risk_manager", "analyst")],
+    dependencies=[public_endpoint()],
 )
 def get_cost_settings(
     session: Session = Depends(get_session),
@@ -187,7 +181,7 @@ def get_cost_settings(
 @router.get(
     "/cost/analysis",
     response_model=CostThresholdAnalysisResponse,
-    dependencies=[require_roles(*_COST_ANALYSIS_ROLES)],
+    dependencies=[public_endpoint()],
 )
 def get_cost_threshold_analysis(
     request: Request,
@@ -199,28 +193,14 @@ def get_cost_threshold_analysis(
 @router.put(
     "/cost",
     response_model=CostSettingsResponse,
-    dependencies=[require_roles("risk_manager")],
+    dependencies=[public_endpoint()],
 )
 def update_cost_settings(
     values: CostSettingsUpdate,
-    request: Request,
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> CostSettingsResponse:
     try:
-        response = save_cost_settings(session, user, values)
-        record_audit_event(
-            session,
-            request,
-            action="settings.cost.updated",
-            target=f"cost_threshold:v{response.version}",
-            user_id=user.id,
-            details={
-                "version": response.version,
-                "cost_ratio": response.cost_ratio,
-                "threshold": response.threshold,
-            },
-        )
+        response = save_cost_settings(session, values)
         session.commit()
     except IntegrityError as exc:
         session.rollback()

@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import String, cast, func, select
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import BatchJob, ModelVersion, Prediction, User
+from backend.app.db.models import BatchJob, ModelVersion, Prediction
 from backend.app.db.session import get_session
 from backend.app.schemas.history import (
     BatchHistoryDetail,
@@ -18,11 +18,9 @@ from backend.app.schemas.history import (
     PredictionHistoryItem,
     PredictionHistoryPage,
 )
-from backend.app.security.auth import get_current_user
-from backend.app.security.authorization import require_roles
+from backend.app.security.authorization import public_endpoint
 
 router = APIRouter(tags=["history"])
-_HISTORY_ROLES = ("risk_manager", "analyst")
 
 
 def _id_search(column, query: str | None):
@@ -73,7 +71,6 @@ def _as_utc(value: datetime) -> datetime:
 
 
 def _prediction_filters(
-    user: User,
     *,
     query: str | None,
     variant: Literal["standard", "thin_file"] | None,
@@ -83,8 +80,6 @@ def _prediction_filters(
     created_to: datetime | None,
 ) -> list:
     filters = []
-    if user.role == "analyst":
-        filters.append(Prediction.scored_by_user_id == user.id)
     search = _id_search(Prediction.id, query)
     if search is not None:
         filters.append(search)
@@ -128,10 +123,9 @@ def _history_detail(
 @router.get(
     "/predictions",
     response_model=PredictionHistoryPage,
-    dependencies=[require_roles(*_HISTORY_ROLES)],
+    dependencies=[public_endpoint()],
 )
 def list_predictions(
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
     query: str | None = Query(default=None, max_length=64),
     variant: Literal["standard", "thin_file"] | None = None,
@@ -143,7 +137,6 @@ def list_predictions(
     page_size: int = Query(default=20, ge=1, le=100),
 ) -> PredictionHistoryPage:
     filters = _prediction_filters(
-        user,
         query=query,
         variant=variant,
         prediction=prediction,
@@ -174,16 +167,13 @@ def list_predictions(
 @router.get(
     "/predictions/{prediction_id}",
     response_model=PredictionHistoryDetail,
-    dependencies=[require_roles(*_HISTORY_ROLES)],
+    dependencies=[public_endpoint()],
 )
 def get_prediction(
     prediction_id: UUID,
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> PredictionHistoryDetail:
     filters = [Prediction.id == prediction_id]
-    if user.role == "analyst":
-        filters.append(Prediction.scored_by_user_id == user.id)
     record = session.execute(
         select(Prediction, ModelVersion.version_label)
         .join(ModelVersion, Prediction.model_version_id == ModelVersion.id)
@@ -201,16 +191,13 @@ def get_prediction(
 @router.get(
     "/batch/{batch_id}",
     response_model=BatchHistoryDetail,
-    dependencies=[require_roles(*_HISTORY_ROLES)],
+    dependencies=[public_endpoint()],
 )
 def get_batch_history(
     batch_id: UUID,
-    user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> BatchHistoryDetail:
     filters = [BatchJob.id == batch_id]
-    if user.role == "analyst":
-        filters.append(BatchJob.user_id == user.id)
     batch = session.scalar(select(BatchJob).where(*filters))
     if batch is None:
         raise HTTPException(
@@ -219,8 +206,6 @@ def get_batch_history(
         )
 
     prediction_filters = [Prediction.batch_job_id == batch.id]
-    if user.role == "analyst":
-        prediction_filters.append(Prediction.scored_by_user_id == user.id)
     records = session.execute(
         select(Prediction, ModelVersion.version_label)
         .join(ModelVersion, Prediction.model_version_id == ModelVersion.id)

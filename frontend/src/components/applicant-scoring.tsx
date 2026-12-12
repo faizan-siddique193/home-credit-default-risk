@@ -13,22 +13,13 @@ import {
   type ApplicantFormErrors,
   type ApplicantFormValues,
 } from "@/lib/applicant-form";
-import { useAuth, useHydrated } from "@/components/auth-provider";
-import { ApiError } from "@/lib/api-client";
-import { adminRequest } from "@/lib/admin-api";
+import { ApiError, apiRequest } from "@/lib/api-client";
 import { ScoreResultPanel } from "@/components/score-result-panel";
 import type { ScoreResult } from "@/lib/score-types";
 
 export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
   const [mode, setMode] = useState<ScoreResult["variant"] | "compare">(compare ? "compare" : "standard");
   const [comparison, setComparison] = useState<ScoreResult | null>(null);
-  const {
-    accessToken,
-    user,
-    isLoading: isAuthLoading,
-    refreshSession,
-  } = useAuth();
-  const hasMounted = useHydrated();
   const [values, setValues] =
     useState<ApplicantFormValues>(emptyApplicantForm);
   const [errors, setErrors] = useState<ApplicantFormErrors>({});
@@ -39,7 +30,6 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
   const inputRefs = useRef<
     Partial<Record<ApplicantFieldName, HTMLInputElement | HTMLSelectElement>>
   >({});
-  const canScore = user?.role === "risk_manager" || user?.role === "analyst";
 
   function updateField(
     name: ApplicantFieldName,
@@ -96,27 +86,20 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
       return;
     }
 
-    if (!accessToken) {
-      setScoreError("Sign in as an Analyst or Risk Manager to request a score.");
-      return;
-    }
-
     setIsScoring(true);
     try {
       const applicant = toApplicantPayload(inputs);
       if (mode === "compare") {
-        const pair = await adminRequest<Record<ScoreResult["variant"], ScoreResult>>(
-          "/predict/compare", accessToken, refreshSession,
+        const pair = await apiRequest<Record<ScoreResult["variant"], ScoreResult>>(
+          "/predict/compare",
           { method: "POST", body: JSON.stringify({ applicant }) },
         );
         setResult(pair.standard);
         setComparison(pair.thin_file);
         return;
       }
-      const score = await adminRequest<ScoreResult>(
+      const score = await apiRequest<ScoreResult>(
         "/predict",
-        accessToken,
-        refreshSession,
         {
           method: "POST",
           body: JSON.stringify({ variant: mode, applicant }),
@@ -231,29 +214,6 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
         </p>
       </header>
 
-      {!hasMounted || isAuthLoading ? (
-        <section className="model-message" role="status">
-          Checking your session…
-        </section>
-      ) : !user ? (
-        <section className="model-message" aria-labelledby="score-signin-title">
-          <h2 id="score-signin-title">Sign in to score an applicant</h2>
-          <p>
-            Sign in using the workspace account control. Scoring is available
-            to Analysts and Risk Managers.
-          </p>
-        </section>
-      ) : user.must_change_password ? (
-        <section className="model-message" role="alert">
-          <h2>Password change required</h2>
-          <p>Change your initial password before requesting a score.</p>
-        </section>
-      ) : !canScore ? (
-        <section className="model-message model-message-error" role="alert">
-          <h2>Access restricted</h2>
-          <p>Scoring is available to Analysts and Risk Managers.</p>
-        </section>
-      ) : (
       <div className="score-layout">
         <div className="score-form-column">
           <form className="applicant-form" noValidate onSubmit={handleSubmit}>
@@ -336,7 +296,6 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
           </>}
         </div>
       </div>
-      )}
     </div>
   );
 }

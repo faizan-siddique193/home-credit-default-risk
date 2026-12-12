@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { CalibrationChart } from "@/components/calibration-chart";
-import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type {
   ModelInformation,
@@ -34,13 +33,6 @@ function getLoadError(error: unknown): string {
 }
 
 export default function ModelInformationPage() {
-  const {
-    accessToken,
-    user,
-    isLoading: isAuthLoading,
-    refreshSession,
-  } = useAuth();
-  const hasMounted = useHydrated();
   const [modelInfo, setModelInfo] = useState<ModelInformation | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -48,11 +40,6 @@ export default function ModelInformationPage() {
   const [retryNumber, setRetryNumber] = useState(0);
 
   useEffect(() => {
-    const token = accessToken ?? "";
-    if (!token || user?.must_change_password) {
-      return;
-    }
-
     const controller = new AbortController();
     let active = true;
 
@@ -60,19 +47,9 @@ export default function ModelInformationPage() {
       setIsLoading(true);
       setError("");
       try {
-        let response: ModelInformation;
-        try {
-          response = await apiRequest<ModelInformation>("/models", {
-            accessToken: token,
-            signal: controller.signal,
-          });
-        } catch (requestError) {
-          if (!(requestError instanceof ApiError) || requestError.status !== 401) {
-            throw requestError;
-          }
-          await refreshSession();
-          return;
-        }
+        const response = await apiRequest<ModelInformation>("/models", {
+          signal: controller.signal,
+        });
         if (active) {
           setModelInfo(response);
         }
@@ -92,7 +69,7 @@ export default function ModelInformationPage() {
       active = false;
       controller.abort();
     };
-  }, [accessToken, refreshSession, retryNumber, user?.must_change_password]);
+  }, [retryNumber]);
 
   const selectedMetrics = modelInfo?.variants[variant];
 
@@ -107,27 +84,7 @@ export default function ModelInformationPage() {
         </p>
       </header>
 
-      {!hasMounted || isAuthLoading ? (
-        <section className="model-message" role="status">
-          Checking your session…
-        </section>
-      ) : !user ? (
-        <section className="model-message" aria-labelledby="models-signin-title">
-          <h2 id="models-signin-title">Sign in to view model information</h2>
-          <p>
-            This page contains authenticated model information. Use the Sign in
-            control in the workspace header to continue.
-          </p>
-        </section>
-      ) : user.must_change_password ? (
-        <section className="model-message" aria-labelledby="models-password-title">
-          <h2 id="models-password-title">Password change required</h2>
-          <p>
-            Change your initial password using the account control in the
-            workspace header before viewing protected information.
-          </p>
-        </section>
-      ) : isLoading ? (
+      {isLoading ? (
         <section className="model-message" role="status">
           Loading verified model reports…
         </section>
