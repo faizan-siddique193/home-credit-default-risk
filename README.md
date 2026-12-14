@@ -56,12 +56,7 @@ following setup does not publish or expose the application outside localhost.
 python -m pip install -r requirements.txt
 alembic upgrade head
 
-$env:AUTH_JWT_SECRET = "replace-with-a-local-random-secret-at-least-32-characters"
-$env:AUTH_COOKIE_SECURE = "false"
 $env:CORS_ALLOWED_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
-$env:ADMIN_EMAIL = "admin@example.test"
-$env:ADMIN_INITIAL_PASSWORD = "Replace7-This-Local-Password!"
-python -m backend.app.security.bootstrap_admin
 
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
@@ -74,9 +69,8 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. Sign in with the bootstrap administrator, then
-change the initial password through the account control. Use only synthetic
-applicant data. The API is available at `http://127.0.0.1:8000/health`.
+Open `http://127.0.0.1:3000` and use only synthetic applicant data. The API is
+available at `http://127.0.0.1:8000/health`.
 
 From the project root, install the pinned Python dependencies and create the
 reproducible stratified split:
@@ -201,18 +195,17 @@ thin-file result excludes the three `EXT_SOURCE` features.
 `POST /score/batch` scores 1–100 applicants per request using one selected
 variant. A request with any invalid applicant fails as a whole; partial results
 are not returned. Each score response includes the active model version from
-the verified model metadata. The authenticated `POST /predict` endpoint
+the verified model metadata. The `POST /predict` endpoint
 accepts the validated 14-field applicant form and scores a separate compact
 research candidate (standard or thin-file); it does not replace the active
 full-input models used by `/score`. Its fixed 0.5 threshold and probabilities
 are for demonstration only. A request uses
 `{"variant":"standard","applicant":{...}}` with the form fields and the
 day-count values produced by the UI. Invalid fields return HTTP 422. `GET /models`
-returns active model metadata,
-aggregate evaluation metrics and calibration curves to Admins, Risk Managers
-and Analysts. `GET /fairness` returns aggregate fairness group metrics and gap
-summaries to Admins and Risk Managers only. Both endpoints verify that the
-stored reports match the active model's source and split provenance.
+returns active model metadata, aggregate evaluation metrics and calibration
+curves. `GET /fairness` returns aggregate fairness group metrics and gap
+summaries. Both endpoints verify that the stored reports match the active
+model's source and split provenance.
 
 ## Frontend
 
@@ -226,9 +219,9 @@ npm run dev
 ```
 
 Set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` when the backend is not
-running at `http://localhost:8000`. Authenticated pages include the dashboard,
-model information, fairness, prediction history, cost and threshold settings,
-batch scoring, and applicant scoring. The score page submits its validated
+running at `http://localhost:8000`. The frontend includes the dashboard, model
+information, fairness, prediction history, cost and threshold settings, batch
+scoring, and applicant scoring. The score page submits its validated
 14-field form to `POST /predict`, displays the returned probability and
 explanations, and shows an explicit backend-unavailable error when the API
 cannot be reached. The synthetic sample is for demonstration only. The comparison view scores both compact variants on the same applicant. Display bands
@@ -238,34 +231,25 @@ boundary is a research display choice. Both candidates remain research-only.
 Batch templates use the selected active model's exact input schema; the browser
 validates CSV files up to 5 MB and the API's 100-row limit before an explicit
 scoring action. Invalid rows are excluded and reported, and downloaded CSV
-values are protected against spreadsheet formula injection. The frontend keeps
-access tokens in memory and uses the HttpOnly refresh cookie to restore
-sessions; set `AUTH_COOKIE_SECURE=false` for local HTTP development.
+values are protected against spreadsheet formula injection.
 The backend permits only explicit CORS origins through `CORS_ALLOWED_ORIGINS`
 (defaulting to the localhost and 127.0.0.1 development origins); configure the
 exact frontend origin or origins for deployment.
-The fairness dashboard is restricted to Admins and Risk Managers; it compares
-aggregate group rates and max-minus-min gaps at the fixed audit threshold.
+The fairness dashboard compares aggregate group rates and max-minus-min gaps at
+the fixed audit threshold.
 These results are descriptive, not a fairness certification, and the dashboard
 does not invent acceptable gap thresholds.
-`src/lib/api-client.ts` accepts an access token from its caller, disables
-response caching, and exposes consistent errors for 401, 403, 422, 429 and
-server failures. It does not persist access tokens; callers are responsible
-for handling session expiry and signing in again.
+`src/lib/api-client.ts` disables response caching and exposes consistent errors
+for 401, 403, 422, 429 and server failures.
 
 ### Screenshots
 
-The following captures show the signed-out local demo state. Authentication
-screens and protected data pages are not photographed with real credentials or
-applicant records.
+The following captures show the local demo state. Do not use real credentials
+or applicant records.
 
 ![CreditLens dashboard](docs/screenshots/dashboard-signed-out.png)
 
 ![CreditLens batch scoring page](docs/screenshots/batch-signed-out.png)
-
-For a role-aware demonstration sequence, follow
-[docs/end-to-end-demo.md](docs/end-to-end-demo.md). It distinguishes live flows
-from the remaining 14-field API and lower-risk-band blockers.
 
 ## Database
 
@@ -278,101 +262,30 @@ project root with:
 alembic upgrade head
 ```
 
-The schema includes users, applications, predictions, batch jobs, versioned
-settings, model versions, hashed API keys and audit logs. Application records
-retain only an applicant hash, not the applicant feature values. Successful
-single, compare and batch scoring requests save prediction results, model
-versions and ownership metadata. Authentication adds `refresh_sessions`
-(hashed tokens) and `login_throttles` (HMAC-hashed account/IP identifiers);
-passwords and raw refresh tokens are never stored.
+The schema includes legacy authentication-related tables, but the current
+application does not expose account, sign-in, sign-up, or API-key management
+flows. These tables are not used to protect the registered API routes.
+Application records retain only an applicant hash, not the applicant feature
+values. Successful single, compare and batch scoring requests save prediction
+results and model versions.
 
-## Authentication and authorization
+## Access and security
 
-The authentication API provides `POST /auth/login`, `POST /auth/refresh`,
-`POST /auth/logout`, `POST /auth/change-password` and `GET /auth/me`. Passwords
-are hashed with Argon2id; password creation/change rejects weak or common
-passwords. Access tokens are HS256-signed and expire after 15 minutes. Refresh
-tokens are random, stored only as hashes, rotated on refresh and revoked on
-logout or password change. The HttpOnly refresh cookie uses `SameSite=Strict`
-and `Secure` by default.
-
-Set `AUTH_JWT_SECRET` to a high-entropy secret of at least 32 characters using
-the deployment's secret manager. `AUTH_COOKIE_SECURE=false` is only for local
-HTTP development; keep it enabled over HTTPS. Failed logins are limited to
-five per account and source IP in a 15-minute window, followed by a 15-minute
-lockout. There is no public registration. Bootstrap the initial administrator
-after applying migrations by securely setting `ADMIN_EMAIL` and
-`ADMIN_INITIAL_PASSWORD`, then running
-`python -m backend.app.security.bootstrap_admin`. The initial password must be
-changed after login.
-
-Administrators can provision accounts through `POST /admin/users`, list and
-filter them through `GET /admin/users`, and change roles or active status with
-`PATCH /admin/users/{user_id}`. Account creation requires a strong temporary
-password and forces the user to change it at first sign-in. Administrators
-cannot demote or deactivate their own account. Deactivation revokes the user's
-refresh sessions and active API keys; reactivation does not restore revoked
-keys.
-
-CL-061 enforces the documented role matrix on every API route and rejects routes
-that lack an explicit access policy. Risk Managers and Analysts may use
-`POST /score`, `POST /score/compare` and `POST /score/batch`; Administrators
-cannot score applicants. All three account roles can use `/auth/me` and change
-their password. A forced first-login password change blocks normal protected
-API use until the password is changed. Health and authentication-session routes
-are explicit public exceptions; refresh still requires a valid refresh cookie.
-The interactive API documentation and OpenAPI schema require an authenticated
-account.
-The current user role is loaded from the database for each authenticated
-request, so role changes apply immediately rather than waiting for token expiry.
-
-## API keys and rate limits
-
-Risk Managers and Analysts can create, list and revoke their own API keys.
-Admins can list or revoke any key. Keys are generated with 32 bytes of entropy,
-shown only in the creation response, returned with `Cache-Control: no-store`,
-and stored only as SHA-256 hashes. Use the `X-API-Key` request header; keys in
-URLs are not accepted. The `score` scope permits `/score` and
-`/score/compare`; the `batch` scope permits `/score/batch` and
-`/score/schema`. API keys cannot use key-management or other protected routes.
-
-Authenticated API requests are limited to 120 per source IP per minute. API
-keys are additionally limited to 60 requests per minute, 30 per minute for
-scoring and comparison, and 10 per minute for batch scoring. Limits use
-database-backed atomic fixed-window counters shared across SQLite/PostgreSQL
-workers and return HTTP 429 with `Retry-After`. Login failures retain their
-separate account/IP lockout policy.
-
-## Admin screens
-
-The Admin navigation entry is visible only to signed-in administrators. The
-`/admin/users` page provisions accounts, filters the user list, changes roles,
-and deactivates or reactivates accounts. `/admin/api-keys` lists key metadata
-and owners and allows an Admin to revoke any key; key secrets are never
-available from this page and Admins cannot create scoring keys for others.
-`/admin/audit-logs` is read-only and supports actor/action filters.
+The current application has no sign-in or sign-up flow, and its registered API
+routes are public. Do not expose the API or frontend to untrusted networks.
+Use deployment-level network controls and synthetic applicant data only.
 
 ## Audit logs
 
-`GET /admin/audit-logs` is a read-only, Admin-only endpoint with pagination and
-optional user/action filters. The backend records successful and failed
-sign-ins, user creation/activation/deactivation and role changes, cost-setting
-changes, API-key creation/revocation, and successful or failed batch scoring.
-Entries include the actor ID when known, action, target, source IP and
-non-applicant event details; passwords, login email addresses and applicant
-feature values are not stored in audit details. API-key revocations caused by
-account deactivation are also audited. Audit records cannot be edited through
-the application.
+The current backend records successful or failed batch scoring. It does not
+expose an audit-log management screen or endpoint.
 
 ## Prediction history
 
 `GET /predictions` provides paginated history with ID search and date, model
 variant, source and binary-outcome filters. `GET /predictions/{id}` returns a
-prediction and its reason codes. Analysts can access only their own records;
-Risk Managers can review all records; Admins are denied access to applicant
-history. Requests for another Analyst's prediction or batch return the same
-generic 404 response as a missing record. `GET /batch/{id}` applies the same
-owner check and returns the job summary and its recorded predictions.
+prediction and its reason codes. `GET /batch/{id}` returns the job summary and
+its recorded predictions.
 
 History records retain a SHA-256 applicant hash, not the submitted feature
 values. Risk-band filtering remains deferred until the product defines a
@@ -385,7 +298,7 @@ Next.js frontend:
 
 ```powershell
 Copy-Item .env.example .env
-# Replace POSTGRES_PASSWORD and AUTH_JWT_SECRET with deployment secrets.
+# Replace POSTGRES_PASSWORD with a deployment secret.
 docker compose config --quiet
 docker compose up --build -d --wait
 docker compose ps
@@ -427,23 +340,22 @@ npm run build
 
 ## Cost and threshold settings
 
-`GET /settings/cost` is available to all account roles. `PUT /settings/cost`
-is Risk-Manager-only and accepts a positive finite `cost_ratio` (missed-default
-cost relative to lost-good-customer cost) and a `threshold` between 0 and 1.
+`GET /settings/cost` and `PUT /settings/cost` are public. The update accepts a
+positive finite `cost_ratio` (missed-default cost relative to
+lost-good-customer cost) and a `threshold` between 0 and 1.
 Each update creates a new immutable setting version. The latest threshold is
 applied to subsequent single, compare and batch scores and recorded with each
 prediction.
 
 Until a setting is saved, the API reports version 0 with a 5:1 illustrative
 cost ratio and the scoring default threshold of 0.5. These are research/demo
-defaults, not real lending costs. The ratio is stored as the Risk Manager's
-cost preference; changing it does not automatically optimize a threshold from
-holdout data. `GET /settings/cost/analysis?variant=standard|thin_file` is
-available to all account roles and returns provenance-checked aggregate
-confusion counts from the saved holdout sweep; it does not expose
-applicant-level predictions. The CL-046 screen explores illustrative unit cost
-per applicant across the threshold grid and lets Risk Managers save a threshold
-and cost ratio. It does not recommend an optimal threshold or convert the unit
+defaults, not real lending costs. Changing the ratio does not automatically
+optimize a threshold from holdout data.
+`GET /settings/cost/analysis?variant=standard|thin_file` returns
+provenance-checked aggregate confusion counts from the saved holdout sweep; it
+does not expose applicant-level predictions. The CL-046 screen explores illustrative unit cost
+per applicant across the threshold grid and lets users save a threshold and
+cost ratio. It does not recommend an optimal threshold or convert the unit
 cost assumptions to real financial costs. Compact-form bands use the fixed display policy above. Keep the API private
 until the remaining controls and deployment security are complete.
 
@@ -507,5 +419,5 @@ training partition. The unlabeled application test file is unnecessary for evalu
 - [GitHub Pages demo](https://faizan-siddique193.github.io/home-credit-default-risk/)
 
 The Pages export serves the interface at the repository base path and displays its
-offline status. Authenticated scoring runs locally and through Docker Compose.
+offline status. Scoring runs locally and through Docker Compose.
 Quality workflow runs attach Compose status, proxy health and a browser screenshot.
