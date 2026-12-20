@@ -15,6 +15,7 @@ ansible-galaxy collection list community.docker | grep '^community.docker ' >> e
 ansible-inventory -i "$inventory" --graph
 play=(ansible-playbook -i "$inventory" ansible/install_monitoring.yml)
 "${play[@]}" --syntax-check
+docker compose "$@" ps --status running -q | sort > evidence/before.ids
 for run in 1 2; do
   "${play[@]}" | tee "evidence/run-$run.txt"
 done
@@ -23,4 +24,6 @@ while read -r service container; do
   docker exec "$container" curl --version >/dev/null
   if [[ $service == frontend ]]; then test "$(docker exec "$container" id -u)" != 0; fi
 done < evidence/services.txt
+docker compose "$@" ps --status running -q | sort | diff -u evidence/before.ids -
+rm evidence/before.ids
 docker compose "$@" ps --status running --format '{{.Service}} {{.Name}}' | sort | diff -u <(sort evidence/services.txt) -

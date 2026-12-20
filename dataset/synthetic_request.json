@@ -1,0 +1,19 @@
+{
+  "variant": "standard",
+  "applicant": {
+    "AMT_CREDIT": 250000,
+    "AMT_GOODS_PRICE": 225000,
+    "AMT_INCOME_TOTAL": 135000,
+    "DAYS_EMPLOYED": -1200,
+    "NAME_EDUCATION_TYPE": "Higher education",
+    "OCCUPATION_TYPE": "Core staff",
+    "ORGANIZATION_TYPE": "Business Entity Type 3",
+    "NAME_HOUSING_TYPE": "House / apartment",
+    "EXT_SOURCE_1": 0.62,
+    "DAYS_BIRTH": -12500,
+    "CODE_GENDER": "F",
+    "FLAG_OWN_CAR": "N",
+    "NAME_FAMILY_STATUS": "Married",
+    "DAYS_ID_PUBLISH": -1500
+  }
+}

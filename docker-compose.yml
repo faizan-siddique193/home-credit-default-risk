@@ -2,7 +2,7 @@ name: home-credit
 
 services:
   backend:
-    image: ${IMAGE_PREFIX:-ghcr.io/faizan-siddique193/home-credit-default-risk}-backend:${IMAGE_TAG:-v1.0.0}
+    image: ${IMAGE_PREFIX:-ghcr.io/faizan-siddique193/home-credit-default-risk}-backend:${IMAGE_TAG:-v1.1.0}
     build:
       context: .
       dockerfile: backend-php/Dockerfile
@@ -25,7 +25,7 @@ services:
       retries: 10
 
   frontend:
-    image: ${IMAGE_PREFIX:-ghcr.io/faizan-siddique193/home-credit-default-risk}-frontend:${IMAGE_TAG:-v1.0.0}
+    image: ${IMAGE_PREFIX:-ghcr.io/faizan-siddique193/home-credit-default-risk}-frontend:${IMAGE_TAG:-v1.1.0}
     build:
       context: .
       dockerfile: frontend/Dockerfile

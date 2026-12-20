@@ -17,16 +17,30 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/control"
           source "$RUNNER_TEMP/control/bin/activate"
-          pip install 'ansible-core~=2.19.0'
+          pip install ansible-core==2.19.15
           ansible-galaxy collection install community.docker:4.8.1
           docker compose up --no-build -d --wait --wait-timeout 180
           ansible-inventory -i ansible/inventory.ini --graph
           bash ansible/verify.sh
           curl -fsS http://localhost:3000/api/health
+          docker compose down
+          mv evidence direct-stack
+          export PUBLIC_HOST=localhost
+          export BACKEND_IMAGE=$(grep -- '-backend@' docs/evidence/module-4/v1.1.0/digests.txt)
+          export FRONTEND_IMAGE=$(grep -- '-frontend@' docs/evidence/module-4/v1.1.0/digests.txt)
+          stack=(-f docker-compose.yml -f deploy/ec2/compose.ec2.yml)
+          docker compose "${stack[@]}" up --no-build -d --wait --wait-timeout 180
+          bash ansible/verify.sh "${stack[@]}"
+          grep -q '^proxy ' evidence/services.txt
+          docker compose "${stack[@]}" cp proxy:/data/caddy/pki/authorities/local/root.crt "$RUNNER_TEMP/ca.pem"
+          curl --cacert "$RUNNER_TEMP/ca.pem" -fsS https://localhost/api/health
+          docker compose "${stack[@]}" down
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ansible-proof
-          path: evidence/
+          path: |
+            direct-stack/
+            evidence/
       - if: always()
-        run: docker compose down
+        run: docker compose down --remove-orphans

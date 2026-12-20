@@ -1,0 +1,5 @@
+split,TARGET,applications
+train,0,226148
+train,1,19860
+holdout,0,56538
+holdout,1,4965
