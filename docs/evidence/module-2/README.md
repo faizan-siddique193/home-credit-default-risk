@@ -1,5 +1,18 @@
 # Module 2 verification
 
+## Hosted release
+
+The [Compose run](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50633725115) built commit `759c682a3fb08cd3f97501c72986e5db556fc873` on main. Both services became [healthy](github/compose-status.txt). The runner captured [proxy health](github/proxy-health.json), [persistent prediction history](github/persistence.txt) and the [browser comparison](github/applicant-comparison.png).
+
+![Successful Compose run](github/50633725115.png)
+
+The [v1.0.0 release workflow](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50634094039) published both images. A separate runner authenticated to GHCR, pulled each version, verified the revision labels, started Compose with builds disabled and reproduced the synthetic probability 0.04930243755607246 with five reasons. The [pulled digests](github/verified-digests.txt) match the manifests from both publisher jobs.
+
+- `ghcr.io/faizan-siddique193/home-credit-default-risk-backend:v1.0.0`
+- `ghcr.io/faizan-siddique193/home-credit-default-risk-frontend:v1.0.0`
+
+## Local verification
+
 Local Docker Desktop test on 20 December 2026. The existing home-credit project occupied ports 3000 and 8000, so the verification used a separate project and volume. Use a fresh project name for repeat tests if these ports are already in use.
 
 ```powershell
@@ -14,7 +27,7 @@ docker compose ps
 python scripts/check_compose.py
 ```
 
-The [service status](compose-status.txt) shows both containers healthy on loopback. The [bridge](network.txt) connects both services. [Local image IDs](local-images.txt) identify the tested builds. The v1.0.0 tags are local and no registry publication was performed.
+The [service status](compose-status.txt) shows both containers healthy on loopback. The [bridge](network.txt) connects both services. [Local image IDs](local-images.txt) identify the tested builds. The registry release was built independently on GitHub.
 
 The [proxy health response](proxy-health.json) came from Apache and PHP through Next.js. Both model directories passed [checksum verification](checksums.txt), first full-input and then compact. The Python 3.12 worker used the existing dependency layer. This test used cached layers and did not measure a cold installation.
 

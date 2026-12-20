@@ -1,0 +1,2 @@
+Synthetic prediction: 0.04930243755607246 reasons: 5
+Prediction detail survived backend container recreation.
