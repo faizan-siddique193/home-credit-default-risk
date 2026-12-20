@@ -12,6 +12,10 @@ variables {
 run "network_and_storage" {
   command = plan
   assert {
+    condition     = aws_instance.app.instance_initiated_shutdown_behavior == "stop" && aws_instance.app.credit_specification[0].cpu_credits == "standard" && strcontains(file("${path.module}/bootstrap.sh"), "OnBootSec=6h")
+    error_message = "Keep the demo stop timer and standard CPU credit mode."
+  }
+  assert {
     condition = length(aws_vpc_security_group_ingress_rule.app) == 3 && alltrue([
       for name, rule in aws_vpc_security_group_ingress_rule.app :
       rule.ip_protocol == "tcp" && rule.from_port == rule.to_port &&

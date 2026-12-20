@@ -29,6 +29,10 @@ variable "public_key" {
 variable "instance_type" {
   type    = string
   default = "t3.medium"
+  validation {
+    condition     = contains(["t3.medium", "t3.small"], var.instance_type)
+    error_message = "Choose a lab-sized T3 instance."
+  }
 }
 
 data "aws_ssm_parameter" "ubuntu" {
@@ -98,13 +102,17 @@ resource "aws_key_pair" "admin" {
 }
 
 resource "aws_instance" "app" {
-  ami                         = data.aws_ssm_parameter.ubuntu.value
-  instance_type               = var.instance_type
-  subnet_id                   = aws_subnet.public.id
-  key_name                    = aws_key_pair.admin.key_name
-  vpc_security_group_ids      = [aws_security_group.app.id]
-  associate_public_ip_address = true
-  user_data                   = file("${path.module}/bootstrap.sh")
+  ami                                  = data.aws_ssm_parameter.ubuntu.value
+  instance_type                        = var.instance_type
+  subnet_id                            = aws_subnet.public.id
+  key_name                             = aws_key_pair.admin.key_name
+  vpc_security_group_ids               = [aws_security_group.app.id]
+  associate_public_ip_address          = true
+  instance_initiated_shutdown_behavior = "stop"
+  credit_specification {
+    cpu_credits = "standard"
+  }
+  user_data = file("${path.module}/bootstrap.sh")
   metadata_options {
     http_tokens                 = "required"
     http_put_response_hop_limit = 1
@@ -123,14 +131,8 @@ resource "aws_instance" "app" {
   depends_on = [aws_route_table_association.public, aws_vpc_security_group_egress_rule.downloads]
 }
 
-resource "aws_eip" "app" {
-  domain     = "vpc"
-  instance   = aws_instance.app.id
-  depends_on = [aws_internet_gateway.app]
-}
-
 output "public_ip" {
-  value = aws_eip.app.public_ip
+  value = aws_instance.app.public_ip
 }
 output "instance_id" {
   value = aws_instance.app.id
