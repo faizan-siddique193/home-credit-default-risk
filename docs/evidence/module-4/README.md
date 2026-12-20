@@ -10,10 +10,20 @@ Use the [deployment guide](../../Module-4-EC2.md). The proposed instance is Ubun
 - [x] [Linux rehearsal](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50639603979) passed both infrastructure and container jobs. The [runner stack](https-compose.txt) used local build labels, not the published v1.0.0 images. The [HTTPS test](https.json) used the proxy's loopback interface and trusted its disposable local CA. It confirmed HTTP redirection, a secure HttpOnly session, a synthetic prediction and logout. The 2.132 second request is one runner observation, not an EC2 benchmark.
 - [CI run history](https://github.com/faizan-siddique193/home-credit-default-risk/actions/workflows/integration-e2e.yml) includes the Linux infrastructure tests, release packaging rehearsal and local TLS test. The compose-evidence artifact holds https.json and https-compose.txt on success.
 
+## Verified v1.1.0 deployment bundle
+
+The [versioned workflow](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50640280860) built and verified the application from `853e32be073d5a914964da474c76689b74423e7d`. Both registry manifests were available without signing in. The downloaded EC2 archive matched the release checksum.
+
+- Archive SHA-256 `222b9609e0fcc504257cf3ea34f138afc48796eb95a602b56ae8c7805f905e94`
+- `ghcr.io/faizan-siddique193/home-credit-default-risk-backend@sha256:081ae9fcdc37a55f3e3049bba4cb03c4ee36cb33ab5ddcef8d6d50a719be92e1`
+- `ghcr.io/faizan-siddique193/home-credit-default-risk-frontend@sha256:55de6c715db66a2451c22f673f6a71a60dc2035fce501c273df0de15d5369347`
+
+The release checks ran on GitHub infrastructure. EC2 verification is tracked separately.
+
 ## Live evidence still required
 
 - [ ] AWS account authorization, region, budget alert, demo dates, administrator IP and DNS hostname confirmed.
-- [ ] Gated release containing login and the EC2 deployment bundle, with verified image digests.
+- [x] Gated release containing login and the EC2 deployment bundle, with verified image digests.
 - [ ] Redacted EC2 instance view with real type, OS, region, storage and health.
 - [ ] Redacted security group screenshot showing administrator-only SSH and public web ports.
 - [ ] Terminal output from cloud-init, Docker Engine, Compose and running services.
