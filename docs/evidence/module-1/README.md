@@ -11,7 +11,7 @@ The local baseline is `998f0d2367ed5cb9cbdf2e10d3b3878e5e08a760` on main. Local 
 | Next.js production bundle | 11 pages generated using the optional worker-thread setting |
 | Python 3.13 | 66 tests passed including 56 research and dataset tests, 3 deprecation warnings |
 | Artifact integrity | All four pickle hashes matched their manifests |
-| GitHub Actions | YAML and path filters checked locally. Hosted runs and screenshots pending |
+| GitHub Actions | Both hosted tier checks passed. See isolation results below |
 | Dataset | [Preparation and sampling](../../../dataset/README.md) implemented. Raw files and distribution authorization pending |
 
 These results used existing local dependencies. CI installs from the lockfiles on Linux with PHP 8.4, Python 3.13 and Node 22. The Node tests use built-in TypeScript transformation. Use a recent Node 22 release or Node 24.
@@ -38,11 +38,24 @@ npm.cmd run build
 
 If the Next.js CSS loader reports a loopback connection error, set `$env:CREDITLENS_BUILD_THREADS='1'` before rerunning the build. The FastAPI tests need local socket access.
 
-## Hosted evidence checklist
+## Hosted push results on 20 December 2026
 
-1. Publish the reviewed branch changes when authorized. Verify workflow definitions are present on develop before testing separate PRs.
-2. Change only a PHP test on a feature branch. Confirm [PHP CI](../../../.github/workflows/backend-ci.yml) runs and frontend CI has no run for that SHA. Download the PHPUnit report and PHP source archive.
-3. Change only a frontend test on another branch. Confirm [frontend CI](../../../.github/workflows/frontend-ci.yml) runs alone among the two tier checks. Save test and build logs.
-4. On a disposable branch deliberately fail one assertion and verify the other tier does not report a result. Restore it and capture the successful rerun. A mixed change should trigger both. The Compose smoke workflow is independent and may also run.
-5. Record SHA, date, run URL and redacted screenshots here. Avoid requiring a skipped path-specific workflow for every merge. Review the combined gate separately in Module 3.
-6. Complete the dataset evidence with authorized files or approved alternative, hashes, sizes and sample counts. Do not substitute model metrics or synthetic fixtures for the dataset.
+[GitHub Actions run inventory](runs.json) records all workflows returned for the seven tested commits, including the independent Compose smoke checks. Each row below links to the hosted tier check. A dash means GitHub created no run for that tier.
+
+| Commit | Change | PHP backend CI | Frontend CI |
+|---|---|---|---|
+| d7e6e67 | Both workflows introduced | [Passed](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629720071) | [Missing LayoutProps](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629720107) |
+| 226e20c | First frontend probe | — | [Blocked at type checking](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629784913) |
+| db6e40b | Generate Next.js types before tsc | — | [Passed](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629898920) |
+| 0215c78 | PHP assertion added | [Expected failure](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629784920) | — |
+| 256835f | PHP assertion reverted | [Passed](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50630001086) | — |
+| 1a74a18 | Type generation fixed on frontend probe branch | — | [Expected failure](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629899156) |
+| 5ad5507 | Frontend assertion reverted | — | [Passed](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50630001596) |
+
+The PHP log showed “Intentional PHP isolation probe” with one failure in eight tests. The frontend log showed “Intentional frontend isolation probe” in the npm test step after type checking succeeded. Each probe changed only files in its own tier. The workflow filters prevented the opposite tier from reporting any result. Both temporary assertions were removed on their respective branches. The feature branch never contained either assertion.
+
+### GitHub screenshots
+
+[PHP success](50629720071.png) · [Frontend success](50629898920.png) · [PHP probe](50629784920.png) · [Frontend probe](50629899156.png)
+
+Dataset access and permission to distribute a sample remain outstanding. These runs validate the pipelines independently of that requirement.

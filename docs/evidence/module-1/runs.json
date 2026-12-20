@@ -1,0 +1,178 @@
+[
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:15:53Z",
+    "databaseId": 50630001596,
+    "event": "push",
+    "headBranch": "feature/isolation-frontend",
+    "headSha": "5ad5507e3e771ec7130eaf840cc271629964adb8",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50630001596",
+    "workflowName": "Frontend CI"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:15:53Z",
+    "databaseId": 50630001541,
+    "event": "push",
+    "headBranch": "feature/isolation-frontend",
+    "headSha": "5ad5507e3e771ec7130eaf840cc271629964adb8",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50630001541",
+    "workflowName": "Compose smoke test"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:15:53Z",
+    "databaseId": 50630001086,
+    "event": "push",
+    "headBranch": "feature/isolation-php",
+    "headSha": "256835f9a3611753b877ceb480980d2c30b90c8e",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50630001086",
+    "workflowName": "PHP backend CI"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:15:53Z",
+    "databaseId": 50630001051,
+    "event": "push",
+    "headBranch": "feature/isolation-php",
+    "headSha": "256835f9a3611753b877ceb480980d2c30b90c8e",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50630001051",
+    "workflowName": "Compose smoke test"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:15:00Z",
+    "databaseId": 50629899179,
+    "event": "push",
+    "headBranch": "feature/isolation-frontend",
+    "headSha": "1a74a184c67d418409d6e40b9bf7fcef74f2a249",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629899179",
+    "workflowName": "Compose smoke test"
+  },
+  {
+    "conclusion": "failure",
+    "createdAt": "2026-12-20T13:15:00Z",
+    "databaseId": 50629899156,
+    "event": "push",
+    "headBranch": "feature/isolation-frontend",
+    "headSha": "1a74a184c67d418409d6e40b9bf7fcef74f2a249",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629899156",
+    "workflowName": "Frontend CI"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:15:00Z",
+    "databaseId": 50629898997,
+    "event": "push",
+    "headBranch": "feature/module-1-ci",
+    "headSha": "db6e40b2cc5a86f551bec1d26b62a50667a83264",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629898997",
+    "workflowName": "Compose smoke test"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:15:00Z",
+    "databaseId": 50629898920,
+    "event": "push",
+    "headBranch": "feature/module-1-ci",
+    "headSha": "db6e40b2cc5a86f551bec1d26b62a50667a83264",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629898920",
+    "workflowName": "Frontend CI"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:13:50Z",
+    "databaseId": 50629784928,
+    "event": "push",
+    "headBranch": "feature/isolation-php",
+    "headSha": "0215c78d856f52a9ff47750448c9a94a479f921a",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629784928",
+    "workflowName": "Compose smoke test"
+  },
+  {
+    "conclusion": "failure",
+    "createdAt": "2026-12-20T13:13:50Z",
+    "databaseId": 50629784920,
+    "event": "push",
+    "headBranch": "feature/isolation-php",
+    "headSha": "0215c78d856f52a9ff47750448c9a94a479f921a",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629784920",
+    "workflowName": "PHP backend CI"
+  },
+  {
+    "conclusion": "failure",
+    "createdAt": "2026-12-20T13:13:50Z",
+    "databaseId": 50629784913,
+    "event": "push",
+    "headBranch": "feature/isolation-frontend",
+    "headSha": "226e20cabdd56b85c12acfa01e429e53961bbcca",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629784913",
+    "workflowName": "Frontend CI"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:13:50Z",
+    "databaseId": 50629784907,
+    "event": "push",
+    "headBranch": "feature/isolation-frontend",
+    "headSha": "226e20cabdd56b85c12acfa01e429e53961bbcca",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629784907",
+    "workflowName": "Compose smoke test"
+  },
+  {
+    "conclusion": "failure",
+    "createdAt": "2026-12-20T13:13:12Z",
+    "databaseId": 50629720107,
+    "event": "push",
+    "headBranch": "feature/module-1-ci",
+    "headSha": "d7e6e678cb11aa6ec980540a5cfd67a05c493037",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629720107",
+    "workflowName": "Frontend CI"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:13:12Z",
+    "databaseId": 50629720090,
+    "event": "push",
+    "headBranch": "feature/module-1-ci",
+    "headSha": "d7e6e678cb11aa6ec980540a5cfd67a05c493037",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629720090",
+    "workflowName": "Compose smoke test"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:13:12Z",
+    "databaseId": 50629720071,
+    "event": "push",
+    "headBranch": "feature/module-1-ci",
+    "headSha": "d7e6e678cb11aa6ec980540a5cfd67a05c493037",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629720071",
+    "workflowName": "PHP backend CI"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-20T13:13:12Z",
+    "databaseId": 50629720027,
+    "event": "push",
+    "headBranch": "feature/module-1-ci",
+    "headSha": "d7e6e678cb11aa6ec980540a5cfd67a05c493037",
+    "status": "completed",
+    "url": "https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50629720027",
+    "workflowName": "CreditLens quality"
+  }
+]
