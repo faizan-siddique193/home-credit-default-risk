@@ -1,0 +1,2 @@
+ghcr.io/faizan-siddique193/home-credit-default-risk-backend:v1.0.0 sha256:1b354c6b305b1554e6ae5280203310f7816ef0eb74582cf1291e0a12a0812ebf
+ghcr.io/faizan-siddique193/home-credit-default-risk-frontend:v1.0.0 sha256:0dfae661f89855bd51cc1d2fdb21306917b4c96653b0a6e3582df82f4b845fbc

@@ -1,0 +1,11 @@
+**
+frontend/*
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/next.config.ts
+!frontend/src/
+!frontend/src/**
+**/.env*
+**/*.pem
+**/*.key

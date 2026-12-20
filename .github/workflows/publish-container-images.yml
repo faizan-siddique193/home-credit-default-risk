@@ -2,23 +2,24 @@ name: Publish container images
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
+  packages: read
 
 jobs:
   publish:
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
-          - component: api
-            dockerfile: backend/Dockerfile
-          - component: web
+          - component: backend
+            dockerfile: backend-php/Dockerfile
+          - component: frontend
             dockerfile: frontend/Dockerfile
     steps:
       - uses: actions/checkout@v4
@@ -34,10 +35,11 @@ jobs:
           images: ghcr.io/${{ github.repository }}-${{ matrix.component }}
           tags: |
             type=ref,event=branch
-            type=ref,event=tag
+            type=semver,pattern=v{{version}}
             type=sha,prefix=sha-
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
       - uses: docker/build-push-action@v6
+        id: build
         with:
           context: .
           file: ${{ matrix.dockerfile }}
@@ -45,4 +47,36 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
+            API_INTERNAL_URL=http://backend:80
             NEXT_PUBLIC_API_BASE_URL=/api
+      - name: Record published image digest
+        run: echo "Published ${{ matrix.component }} at ${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull both release images on a clean runner and verify revision
+        env:
+          IMAGE_TAG: ${{ github.ref_name }}
+        run: |
+          docker compose pull
+          for image in $(docker compose config --images); do
+            test "$(docker image inspect "$image" --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" = "$GITHUB_SHA"
+            docker image inspect "$image" --format '{{index .RepoDigests 0}}' | tee -a verified-digests.txt
+          done
+          docker compose up -d --no-build --wait --wait-timeout 180
+          docker compose ps
+          curl -fsS http://127.0.0.1:3000/api/health
+          python -c "import scripts.check_compose as c; result=c.request('/predict',{'variant':'standard','applicant':c.SAMPLE}); print(result['default_probability']); assert 0 <= result['default_probability'] <= 1 and len(result['reasons']) == 5"
+          cat verified-digests.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-digests
+          path: verified-digests.txt

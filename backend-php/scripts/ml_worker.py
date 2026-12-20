@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+MODEL_ROOT = Path(os.getenv('MODEL_ROOT') or PROJECT_ROOT / 'models')
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -38,7 +40,7 @@ def _handle_schema(payload: Mapping[str, Any]) -> dict[str, Any]:
     if variant not in ("standard", "thin_file"):
         raise ValueError("Invalid variant.")
 
-    loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
+    loader = ModelLoader(MODEL_ROOT / "v1")
     loader.load()
     metadata = loader.metadata
     variants = metadata.get("variants") if isinstance(metadata, Mapping) else None
@@ -88,9 +90,9 @@ def _handle_schema(payload: Mapping[str, Any]) -> dict[str, Any]:
 
 def _get_loader(family: str) -> ModelLoader:
     if family == "main":
-        loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
+        loader = ModelLoader(MODEL_ROOT / "v1")
     elif family == "form":
-        loader = ModelLoader(PROJECT_ROOT / "models" / "app_input" / "v1")
+        loader = ModelLoader(MODEL_ROOT / "app_input" / "v1")
     else:
         raise ValueError("Invalid model family.")
     loader.load()

@@ -22,7 +22,7 @@ final class Config
     ) {
         $this->phpRoot = dirname(__DIR__);
         $this->projectRoot = $projectRoot ?? dirname($this->phpRoot);
-        $this->storageDir = $storageDir ?? ($this->phpRoot . DIRECTORY_SEPARATOR . 'storage');
+        $this->storageDir = $storageDir ?? (getenv('STORAGE_DIR') ?: $this->phpRoot . DIRECTORY_SEPARATOR . 'storage');
 
         if ($pythonBin !== null) {
             $this->pythonBin = $pythonBin;

@@ -1,0 +1,3 @@
+backend-1  | 172.19.0.3 - - [20/Dec/2026:13:46:32 +0000] "POST /predict HTTP/1.1" 200
+backend-1  | 172.19.0.3 - - [20/Dec/2026:13:46:43 +0000] "POST /predict HTTP/1.1" 200
+backend-1  | 172.19.0.3 - - [20/Dec/2026:13:46:48 +0000] "POST /predict/compare HTTP/1.1" 200

@@ -1,9 +1,9 @@
 name: Compose smoke test
 on:
   push:
-    paths: ['docker-compose.yml', 'backend-php/**', 'frontend/**', 'models/**', 'src/**', 'backend/**', 'requirements.txt', 'scripts/check_scoring_ui.py', '.github/workflows/compose-smoke.yml']
+    paths: ['docker-compose.yml', 'backend-php/**', 'frontend/**', 'models/**', 'src/**', 'backend/**', 'requirements.txt', 'scripts/check_scoring_ui.py', 'scripts/check_compose.py', '.dockerignore', '.github/workflows/compose-smoke.yml']
   pull_request:
-    paths: ['docker-compose.yml', 'backend-php/**', 'frontend/**', 'models/**', 'src/**', 'backend/**', 'requirements.txt', 'scripts/check_scoring_ui.py', '.github/workflows/compose-smoke.yml']
+    paths: ['docker-compose.yml', 'backend-php/**', 'frontend/**', 'models/**', 'src/**', 'backend/**', 'requirements.txt', 'scripts/check_scoring_ui.py', 'scripts/check_compose.py', '.dockerignore', '.github/workflows/compose-smoke.yml']
 
 permissions:
   contents: read
@@ -12,20 +12,20 @@ jobs:
   containers:
     runs-on: ubuntu-latest
     env:
-      POSTGRES_PASSWORD: disposable-ci-password
+      COMPOSE_PROJECT_NAME: creditlens-smoke
     steps:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet
-      - run: docker compose build
       - run: docker compose up --build -d --wait --wait-timeout 300
       - name: Check services, model manifests and proxy
         run: |
           mkdir -p evidence
           docker compose ps | tee evidence/compose-status.txt
-          # Support the original FastAPI stack during the PHP migration.
-          service=$(docker compose config --services | grep -Ex 'backend|api')
-          docker compose exec -T "$service" sh -c 'cd /app/models/v1 && sha256sum -c checksums.sha256 && cd /app/models/app_input/v1 && sha256sum -c checksums.sha256'
+          docker compose exec -T backend sh -c 'cd /app/models/v1 && sha256sum -c checksums.sha256 && cd /app/models/app_input/v1 && sha256sum -c checksums.sha256'
           curl -fsS http://localhost:3000/api/health | tee evidence/proxy-health.json
+      - name: Verify model inference and persistent history
+        run: python scripts/check_compose.py | tee evidence/persistence.txt
+        shell: bash
       - name: Score through the Compose UI
         env:
           EVIDENCE_DIR: evidence

@@ -1,0 +1,1 @@
+Synthetic comparison: ['5.5%', '7%']

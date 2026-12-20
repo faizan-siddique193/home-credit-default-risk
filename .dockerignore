@@ -24,3 +24,14 @@ frontend/.next
 frontend/out
 paper
 notebooks
+**/.env*
+**/vendor
+**/node_modules
+**/.next
+**/__pycache__
+**/*.db
+**/*.key
+**/*.pem
+backend-php/storage
+backend-php/composer.phar
+dataset

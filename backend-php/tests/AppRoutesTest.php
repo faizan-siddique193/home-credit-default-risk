@@ -24,6 +24,7 @@ final class AppRoutesTest extends TestCase
         $config = new Config(
             projectRoot: $projectRoot,
             storageDir: $this->storageDir,
+            corsAllowedOrigins: ['http://localhost:3000'],
         );
         $this->bridge = new FakeModelBridge();
         $this->app = new App($config, $this->bridge);

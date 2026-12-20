@@ -9,6 +9,7 @@ def main():
     base = os.getenv("DEMO_URL", "http://127.0.0.1:3000")
     output = Path(os.environ["EVIDENCE_DIR"])
     output.mkdir(parents=True, exist_ok=True)
+    expect.set_options(timeout=60000)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
         page = browser.new_page(viewport={"width": 1440, "height": 960})

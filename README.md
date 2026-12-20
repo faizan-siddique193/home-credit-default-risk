@@ -301,41 +301,61 @@ lower band cut-off; the API does not invent one.
 
 ## Docker Compose
 
-Docker Compose provides PostgreSQL, the FastAPI API, and the production-built
-Next.js frontend:
+See the [Module 2 verification results](docs/evidence/module-2/README.md) for the tested setup.
+
+The capstone stack uses Next.js on Node 22 and PHP 8.4 on Apache. Both services
+share a project-scoped bridge network. PHP calls the Python 3.12 worker in its
+own container and writes JSON records to a named volume. The earlier FastAPI
+setup remains available for research outside Compose.
+
+```text
+Browser → 127.0.0.1:3000 → Next.js /api/* → backend:80 → PHP
+                                                         ├─ Python ML worker → models
+                                                         └─ records volume
+```
+
+From the repository root with Docker Desktop running Linux containers, use
+PowerShell to create the optional settings file without replacing existing settings.
 
 ```powershell
-Copy-Item .env.example .env
-# Replace POSTGRES_PASSWORD with a deployment secret.
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 docker compose config --quiet
-docker compose up --build -d --wait
+docker compose up -d --build
 docker compose ps
-Invoke-RestMethod http://localhost:3000/api/health
+Invoke-RestMethod http://127.0.0.1:3000/api/health
 ```
 
-The API container applies Alembic migrations before starting Uvicorn. The
-browser UI is available at `http://localhost:3000`, and the API at
-`http://localhost:8000`. Compose routes browser requests through the same-origin `/api` proxy.
-The [container image workflow](.github/workflows/publish-container-images.yml)
-publishes the API and web images to GitHub Container Registry on pushes to
-`main` and version tags. The packages are private, so authenticate to GHCR with
-a personal access token (classic) that has `read:packages` before pulling:
+Wait for both services to report healthy. Open [Score applicant](http://127.0.0.1:3000/score),
+load the synthetic sample and submit it. Check the prediction in History.
+The direct PHP health endpoint is [on port 8000](http://127.0.0.1:8000/health).
+Both ports bind to loopback. Use synthetic data only. The PHP demo stores
+shared history and is intended for local use.
 
-```powershell
-docker login ghcr.io -u faizan-siddique193
-docker compose pull
-docker compose up -d --wait
-```
+[.env.example](.env.example) lists the settings. FRONTEND_PORT and BACKEND_PORT
+select host ports. If the frontend port changes, adjust CORS_ALLOWED_ORIGINS.
+API_INTERNAL_URL and NEXT_PUBLIC_API_BASE_URL are build arguments. Rebuild
+after changing them. PYTHON_BIN and MODEL_ROOT refer to paths inside the PHP
+container. The records volume is mounted at /app/backend-php/storage.
+Use `docker compose down` to stop the stack while retaining records.
 
-The Compose file still includes build settings, so `docker compose up --build`
-builds the images locally instead. GitHub does not allow a package to be made
-private again after it has been made public.
+The [publisher](.github/workflows/publish-container-images.yml) uses the
+same frontend and backend names as Compose. A release tag such as v1.0.0
+produces versioned images. Stable release tags also get latest. The local default
+v1.0.0 label does not imply that a registry release exists. To pull a published
+release, set IMAGE_PREFIX and IMAGE_TAG, authenticate to GHCR if required,
+then use `docker compose pull` and `docker compose up -d --no-build --wait`.
+
+For an isolated persistence test, set COMPOSE_PROJECT_NAME to a fresh project
+name and choose unused ports before starting Compose. Set DEMO_URL to that
+frontend origin. Run `python scripts/check_compose.py` from the repository
+root. It recreates the test backend and checks the saved record. Run
+`docker compose down` in the same environment when finished.
 
 ## Automated quality checks
 
-GitHub Actions runs migration checks, all backend tests, frontend lint and
-frontend production build on pushes and pull requests through
-`.github/workflows/quality.yml`. Locally, run:
+GitHub Actions runs migration checks, backend tests, frontend lint and
+frontend production builds on relevant pushes and pull requests through
+the PHP, frontend, Python and Compose workflows. Locally, run:
 
 ```powershell
 alembic upgrade head
@@ -428,4 +448,4 @@ training partition. The unlabeled application test file is unnecessary for evalu
 
 The Pages export serves the interface at the repository base path and displays its
 offline status. Scoring runs locally and through Docker Compose.
-Quality workflow runs attach Compose status, proxy health and a browser screenshot.
+The Compose smoke workflow attaches service status, proxy health and a browser screenshot.

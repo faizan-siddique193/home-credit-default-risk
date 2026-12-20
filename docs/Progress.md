@@ -151,7 +151,7 @@ original public scoring criterion would require a hosted API.
 | 2026-12-11 | Secret and repository hygiene excludes credentials, databases, private keys and raw data | CL-065 documents safe secret handling and keeps `.env`, key, database and data patterns out of Git and Docker contexts |
 | 2026-12-11 | The research draft uses real saved holdout, calibration, fairness and SHAP artifacts | CL-080 and CL-081 populate the draft and validate the three local bibliography entries; venue formatting remains pending |
 | 2026-12-11 | Docker packaging uses separate PostgreSQL, API and Next.js services | CL-070 is complete in-repository; local container startup could not run because Docker is unavailable |
-| 2026-12-11 | The public GitHub repository is hayat-ishfaq/Home-Credit on branch main | CL-001 is complete; the local main branch tracks origin/main |
+| 2026-12-11 | The public GitHub repository is faizan-siddique193/home-credit-default-risk on branch main | CL-001 is complete; the local main branch tracks origin/main |
 | 2026-12-11 | The research dataset scope is `application_train.csv` and `application_test.csv` only | User confirmed the professor approved this scope; supplementary-table aggregation is not required |
 | 2026-12-07 | Base paper is Yang et al. 2025 (Home Credit, SMOTE, 11 models, SHAP) | Same dataset as the lab; clear, fixable weaknesses |
 | 2026-12-07 | Focus on three contributions: leakage-safe re-evaluation, thin-file robustness, explanation stability and fairness; plus calibration and cost thresholds | Focused, defensible, finishable |
@@ -368,7 +368,7 @@ original public scoring criterion would require a hosted API.
 - CL-082 is complete: [paper/draft.md](../paper/draft.md) includes explicit discussion of calibration, thin-file robustness, significance, fairness and compact-form limitations.
 - CL-083 is complete for draft readiness: [paper/final-review.md](../paper/final-review.md) records the proofread/originality checklist. Final institutional formatting and plagiarism review require the user and venue, and are not represented as completed by this repository.
 - CL-070 is complete at repository level: PostgreSQL, API and production Next.js Dockerfiles plus `docker-compose.yml` are present, with migration-on-start API startup and health checks. Container execution is environment-dependent and Docker is unavailable on this host.
-- CL-001 is complete: the public GitHub repository exists at https://github.com/hayat-ishfaq/Home-Credit and the local `main` branch tracks `origin/main`.
+- CL-001 is complete: the public GitHub repository exists at https://github.com/faizan-siddique193/home-credit-default-risk and the local `main` branch tracks `origin/main`.
 
 ### Template for later weeks
 
