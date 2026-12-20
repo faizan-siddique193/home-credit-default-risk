@@ -12,7 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       POSTGRES_PASSWORD: disposable-ci-password
-      AUTH_JWT_SECRET: disposable-ci-secret-at-least-32-characters
     steps:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet
@@ -29,9 +28,6 @@ jobs:
           EVIDENCE_DIR: evidence
           CHROME_BIN: /usr/bin/google-chrome
         run: |
-          export DEMO_PASSWORD="$(openssl rand -hex 20)"
-          echo "::add-mask::$DEMO_PASSWORD"
-          docker compose exec -T -e DISPOSABLE_SMOKE_TEST=1 -e DEMO_PASSWORD api python - < scripts/seed_smoke_analyst.py
           python -m pip install playwright==1.66.0
           python scripts/check_scoring_ui.py
       - uses: actions/upload-artifact@v4
@@ -44,9 +40,6 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
-    env:
-      AUTH_JWT_SECRET: ci-test-secret-at-least-32-characters
-      AUTH_COOKIE_SECURE: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
