@@ -1,6 +1,6 @@
 # CreditLens: Project Progress
 
-DevOps results are tracked separately for [Module 1](evidence/module-1/README.md), [Module 2](evidence/module-2/README.md), [Module 3](evidence/module-3/README.md) and [Module 4](evidence/module-4/README.md). The completion figure below covers the research project.
+DevOps results are tracked separately for [Module 1](evidence/module-1/README.md), [Module 2](evidence/module-2/README.md), [Module 3](evidence/module-3/README.md), [Module 4](evidence/module-4/README.md) and [Module 5](evidence/module-5/README.md). The completion figure below covers the research project.
 
 Track overall development of the Home Credit default-risk lab, research paper and CreditLens web app.
 

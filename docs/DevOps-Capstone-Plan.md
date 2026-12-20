@@ -77,9 +77,9 @@ Wait for healthy services before each request. Verify a known fixture via the UI
 
 ### Container automation
 
-1. [ ] Use a Linux control node with authorized Docker access, such as the EC2 host. Record Ansible and `community.docker` versions. Create `ansible/inventory.ini` with an application group targeting every running application container through `community.docker.docker`. Map aliases to actual container names from Compose and refresh after recreations.
-2. [ ] Write `ansible/install_monitoring.yml` to install and verify a common diagnostic tool such as curl. Account for Debian in the backend and Alpine in the frontend. Check for Python and package-manager privileges. For a minimal image use a guarded raw command if necessary. Perform installation with appropriate privileges while keeping the normal frontend process non-root.
-3. [ ] Run syntax and inventory checks, then run the playbook twice against the same containers. Verify the tool version on each. A second run must report zero changes, failures and unreachable hosts. Re-run after container recreation because runtime installs are ephemeral.
+1. [x] Use a Linux control node with authorized Docker access, such as the EC2 host. Record Ansible and `community.docker` versions. Create `ansible/inventory.ini` with an application group targeting every running application container through `community.docker.docker`. Map aliases to actual container names from Compose and refresh after recreations.
+2. [x] Write `ansible/install_monitoring.yml` to install and verify a common diagnostic tool such as curl. Account for Debian in the backend and Alpine in the frontend. Check for Python and package-manager privileges. For a minimal image use a guarded raw command if necessary. Perform installation with appropriate privileges while keeping the normal frontend process non-root.
+3. [x] Run syntax and inventory checks, then run the playbook twice against the same containers. Verify the tool version on each. A second run must report zero changes, failures and unreachable hosts. Re-run after container recreation because runtime installs are ephemeral.
 
 ```bash
 ansible-inventory -i ansible/inventory.ini --graph

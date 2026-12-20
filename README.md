@@ -8,6 +8,45 @@ platform that presents calibrated risk estimates and plain-language reasons.
 > enter real personal information or use its outputs for real lending decisions.
 > Repository secret handling and reporting guidance are in [SECURITY.md](SECURITY.md).
 
+## Module 5 - Ansible and journal manuscript
+
+Use a Linux control node with Docker Compose, authorized Docker access and
+a fresh Python environment. Run from the project root on a disposable stack.
+
+```bash
+python -m pip install ansible-core==2.19.15
+ansible-galaxy collection install community.docker:4.8.1
+export IMAGE_TAG=v1.1.0
+docker compose up -d --no-build --wait
+ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml --syntax-check
+bash ansible/verify.sh
+```
+
+The [inventory](ansible/inventory.ini) covers the default project.
+The [verification script](ansible/verify.sh) discovers running replicas,
+including the proxy when given the EC2 Compose options and environment.
+It saves logs in `evidence/` and runs the [playbook](ansible/install_monitoring.yml)
+twice. Root access applies to management commands. The frontend stays non-root.
+Repeat after recreating containers because runtime installs are ephemeral.
+
+The [Linux run](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50648758674)
+verified curl on both v1.1.0 containers. The [first pass](docs/evidence/module-5/run-1.txt)
+changed only the frontend. The [second pass](docs/evidence/module-5/run-2.txt)
+reported zero changes, failures and unreachable hosts.
+
+**Manuscript** - "How Much Ranking Performance Survives Missing Credit Scores?
+A Reproducible Home Credit Study." Anonymous working draft for
+[IEEE Transactions on Computational Social Systems](https://www.ieeesmc.org/publications/transactions-on-computational-social-systems/information-for-authors/),
+using the [IEEE journal template](https://www.overleaf.com/latex/templates/ieee-journal-paper-template/jbbbdkztwxrd).
+The target is provisional. No submission or publication is claimed.
+
+[Compiled PDF](paper/Journal_Manuscript.pdf) | [LaTeX source](paper/main.tex) |
+[Bibliography](paper/references.bib) | [Overleaf import](paper/overleaf.zip)
+
+Import the ZIP into Overleaf with pdfLaTeX and `main.tex`. CI uses pdfLaTeX,
+BibTeX and two further pdfLaTeX passes. Author details, Overleaf verification
+and measured EC2 results remain pending.
+
 ## Repository
 
 The configured project repository is
