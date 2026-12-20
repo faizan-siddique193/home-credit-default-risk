@@ -1,6 +1,6 @@
 # CreditLens: Project Progress
 
-DevOps capstone progress is tracked separately in the [Module 1 verification guide](evidence/module-1/README.md). The completion figure below covers the research project.
+DevOps results are tracked separately for [Module 1](evidence/module-1/README.md), [Module 2](evidence/module-2/README.md) and [Module 3](evidence/module-3/README.md). The completion figure below covers the research project.
 
 Track overall development of the Home Credit default-risk lab, research paper and CreditLens web app.
 

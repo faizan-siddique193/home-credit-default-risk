@@ -1,0 +1,3 @@
+NAME                          IMAGE                                                                 COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+creditlens-smoke-backend-1    ghcr.io/faizan-siddique193/home-credit-default-risk-backend:v1.0.0    "docker-php-entrypoi…"   backend    29 seconds ago   Up 21 seconds (healthy)   127.0.0.1:8000->80/tcp
+creditlens-smoke-frontend-1   ghcr.io/faizan-siddique193/home-credit-default-risk-frontend:v1.0.0   "docker-entrypoint.s…"   frontend   22 seconds ago   Up 10 seconds (healthy)   127.0.0.1:3000->3000/tcp

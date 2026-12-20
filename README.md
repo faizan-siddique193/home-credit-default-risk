@@ -367,6 +367,10 @@ root. It recreates the test backend and checks the saved record. Run
 
 ## Integration and deployment
 
+[Module 3 evidence](docs/evidence/module-3/README.md) includes the deliberate failure, skipped Pages deployment, successful recovery and account isolation results.
+
+![Passing combined workflow](docs/evidence/module-3/50636573501.png)
+
 The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Compose checks on pushes, pull requests and manual test runs. It verifies CORS preflight, rejected input, the v1.0.0 synthetic probability within 0.000001, persistence across container recreation and browser scoring. A failed check blocks downstream jobs. Only successful main pushes deploy the static Pages demo and only successful version tag pushes publish images. Manual runs and pull requests have no deployment job enabled. The browser test registers a disposable user, signs in, reloads the session, scores a sample, reviews history and signs out. API tests verify that a second account cannot read the first account’s records.
 
 ## Automated quality checks

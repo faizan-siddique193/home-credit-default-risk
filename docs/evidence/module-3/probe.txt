@@ -1,0 +1,3 @@
+2026-12-20T14:23:05.3941367Z Synthetic comparison: ['5.5%', '7%']
+2026-12-20T14:23:05.3942754Z Registration, login, session reload, scoring, history, detail and logout passed.
+2026-12-20T14:23:05.4349411Z AssertionError: Intentional Module 3 E2E deployment-blocking check

@@ -1,0 +1,5 @@
+CORS preflight accepted the frontend and omitted the untrusted origin.
+Invalid variant returned 422 without adding a record.
+Synthetic prediction: 0.04930243755607246 reasons: 5
+Prediction detail survived backend container recreation.
+Only the original account could list and retrieve its prediction.

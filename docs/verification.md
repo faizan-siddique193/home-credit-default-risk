@@ -6,6 +6,7 @@ The [project repository](https://github.com/faizan-siddique193/home-credit-defau
 |---|---|
 | Independent PHP and frontend CI, deliberate failures and recovery | [Module 1 runs and screenshots](evidence/module-1/README.md) |
 | Compose network, service health, persistent records and model comparison | [Module 2 verification](evidence/module-2/README.md) |
+| Account isolation, browser journey and deployment blocking | [Module 3 verification](evidence/module-3/README.md) |
 | Hosted container checks | [Compose workflow](https://github.com/faizan-siddique193/home-credit-default-risk/actions/workflows/integration-e2e.yml) |
 | Versioned images | [Release workflow](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50634094039) |
 
