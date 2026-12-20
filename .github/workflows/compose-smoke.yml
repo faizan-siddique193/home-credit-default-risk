@@ -1,9 +1,6 @@
 name: Compose smoke test
 on:
-  push:
-    paths: ['docker-compose.yml', 'backend-php/**', 'frontend/**', 'models/**', 'src/**', 'backend/**', 'requirements.txt', 'scripts/check_scoring_ui.py', 'scripts/check_compose.py', '.dockerignore', '.github/workflows/compose-smoke.yml']
-  pull_request:
-    paths: ['docker-compose.yml', 'backend-php/**', 'frontend/**', 'models/**', 'src/**', 'backend/**', 'requirements.txt', 'scripts/check_scoring_ui.py', 'scripts/check_compose.py', '.dockerignore', '.github/workflows/compose-smoke.yml']
+  workflow_call:
 
 permissions:
   contents: read
@@ -40,3 +37,6 @@ jobs:
           path: evidence
       - if: failure()
         run: docker compose logs --tail 100
+      - name: Stop disposable stack
+        if: always()
+        run: docker compose down

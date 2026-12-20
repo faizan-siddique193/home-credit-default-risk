@@ -1,8 +1,7 @@
 name: Publish CreditLens Pages
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
+
 permissions:
   contents: read
   pages: write

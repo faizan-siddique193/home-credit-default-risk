@@ -1,8 +1,7 @@
 name: Publish container images
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_call:
 
 permissions:
   contents: read

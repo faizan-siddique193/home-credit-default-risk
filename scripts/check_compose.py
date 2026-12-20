@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 BASE = os.getenv("DEMO_URL", "http://127.0.0.1:3000").rstrip("/") + "/api"
@@ -23,14 +24,40 @@ def request(path, payload=None):
         return json.load(response)
 
 
+def check_cors():
+    api = "http://127.0.0.1:" + os.getenv("BACKEND_PORT", "8000")
+    for origin in (BASE.removesuffix("/api"), "https://untrusted.invalid"):
+        headers = {"Origin": origin, "Access-Control-Request-Method": "POST",
+                   "Access-Control-Request-Headers": "content-type"}
+        with urlopen(Request(api + "/predict", headers=headers, method="OPTIONS"), timeout=10) as res:
+            assert res.status == 204
+            allowed = res.headers.get("Access-Control-Allow-Origin")
+            if origin == "https://untrusted.invalid":
+                assert allowed is None
+            else:
+                assert allowed == origin
+                assert "POST" in res.headers["Access-Control-Allow-Methods"]
+    print("CORS preflight accepted the frontend and omitted the untrusted origin.")
+
+
 def main():
     if not os.getenv("COMPOSE_PROJECT_NAME"):
         raise SystemExit("Set COMPOSE_PROJECT_NAME to a disposable local stack before testing.")
     assert request("/health")["status"] == "ok"
+    check_cors()
     before = request("/predictions")["total"]
+    try:
+        request("/predict", {"variant": "invalid", "applicant": SAMPLE})
+    except HTTPError as exc:
+        assert exc.code == 422 and json.load(exc)["detail"]
+    else:
+        raise AssertionError("Invalid mode was accepted")
+    assert request("/predictions")["total"] == before
+    print("Invalid variant returned 422 without adding a record.")
     result = request("/predict", {"variant": "standard", "applicant": SAMPLE})
     probability = result["default_probability"]
-    assert 0 <= probability <= 1 and len(result["reasons"]) == 5
+    assert abs(probability - 0.04930243755607246) < 1e-6, probability
+    assert len(result["reasons"]) == 5
     history = request("/predictions")
     assert history["total"] == before + 1
     record = history["items"][0]

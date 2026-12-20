@@ -340,8 +340,7 @@ Use `docker compose down` to stop the stack while retaining records.
 
 The [publisher](.github/workflows/publish-container-images.yml) uses the
 same frontend and backend names as Compose. A release tag such as v1.0.0
-produces versioned images. Stable release tags also get latest. The local default
-v1.0.0 label does not imply that a registry release exists. To pull a published
+produces versioned images. Stable release tags also get latest. The [v1.0.0 images](docs/evidence/module-2/github/verified-digests.txt) passed a clean pull and prediction test. To pull a published
 release, set IMAGE_PREFIX and IMAGE_TAG, authenticate to GHCR if required,
 then use `docker compose pull` and `docker compose up -d --no-build --wait`.
 
@@ -350,6 +349,10 @@ name and choose unused ports before starting Compose. Set DEMO_URL to that
 frontend origin. Run `python scripts/check_compose.py` from the repository
 root. It recreates the test backend and checks the saved record. Run
 `docker compose down` in the same environment when finished.
+
+## Integration and deployment
+
+The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Compose checks on pushes, pull requests and manual test runs. It verifies CORS preflight, rejected input, the v1.0.0 synthetic probability within 0.000001, persistence across container recreation and browser scoring. A failed check blocks downstream jobs. Only successful main pushes deploy the static Pages demo and only successful version tag pushes publish images. Manual runs and pull requests have no deployment job enabled. Registration and per-user history are still pending.
 
 ## Automated quality checks
 
