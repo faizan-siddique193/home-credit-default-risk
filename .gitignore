@@ -44,3 +44,15 @@ backend-php/.phpunit.result.cache
 .idea/
 .DS_Store
 Thumbs.db
+
+# Terraform state, local inputs, plans and deployment evidence
+**/.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+deploy/ec2/local/
+/revision.txt
+/verified-digests.txt
+/creditlens-ec2.tar.gz*

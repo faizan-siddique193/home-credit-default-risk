@@ -1,0 +1,47 @@
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?Set the verified backend digest}
+    build: !reset null
+    ports: !reset []
+    environment:
+      SESSION_COOKIE_SECURE: "true"
+      CORS_ALLOWED_ORIGINS: https://${PUBLIC_HOST:?Set the public hostname}
+    logging: &logs
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set the verified frontend digest}
+    build: !reset null
+    ports: !reset []
+    networks:
+      - edge
+    logging: *logs
+
+  proxy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set the public hostname}
+    depends_on:
+      frontend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    networks: [edge]
+    volumes:
+      - ./deploy/ec2/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy_config:/config
+    restart: unless-stopped
+    logging: *logs
+
+networks:
+  edge:
+    driver: bridge
+
+volumes:
+  certificates:
+  proxy_config:

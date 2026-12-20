@@ -79,3 +79,11 @@ jobs:
         with:
           name: verified-digests
           path: verified-digests.txt
+      - name: Package verified images and EC2 deployment configuration
+        run: bash deploy/ec2/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: creditlens-ec2
+          path: |
+            creditlens-ec2.tar.gz
+            creditlens-ec2.tar.gz.sha256

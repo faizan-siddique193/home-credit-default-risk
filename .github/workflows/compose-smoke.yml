@@ -6,6 +6,28 @@ permissions:
   contents: read
 
 jobs:
+  infrastructure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+      - name: Check Terraform with a mock AWS provider
+        working-directory: infra/ec2
+        run: |
+          terraform fmt -check
+          terraform init -input=false -backend=false -lockfile=readonly
+          terraform validate
+          terraform test
+      - name: Validate deployment scripts and release packaging
+        run: |
+          for file in infra/ec2/*.sh deploy/ec2/*.sh; do bash -n "$file"; done
+          cp docs/evidence/module-2/github/verified-digests.txt verified-digests.txt
+          bash deploy/ec2/package.sh
+          sha256sum -c creditlens-ec2.tar.gz.sha256
+          if echo 'frontend:latest' | python deploy/ec2/release.py /dev/stdin; then exit 1; fi
+
   containers:
     runs-on: ubuntu-latest
     env:
@@ -31,6 +53,8 @@ jobs:
           python -m pip install playwright==1.66.0
           python scripts/check_scoring_ui.py | tee evidence/browser.txt
         shell: bash
+      - name: Rehearse EC2 reverse proxy and HTTPS account flow
+        run: bash deploy/ec2/rehearse.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
