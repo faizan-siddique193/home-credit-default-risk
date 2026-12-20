@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "test": "node --experimental-transform-types --test tests/*.test.mjs",
-    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit --incremental false",
+    "typecheck": "node ./node_modules/next/dist/bin/next typegen && node ./node_modules/typescript/bin/tsc --noEmit --incremental false",
     "dev": "node ./node_modules/next/dist/bin/next dev",
     "build": "node ./node_modules/next/dist/bin/next build",
     "start": "node ./node_modules/next/dist/bin/next start",
