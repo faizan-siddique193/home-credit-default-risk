@@ -373,6 +373,12 @@ root. It recreates the test backend and checks the saved record. Run
 
 The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Compose checks on pushes, pull requests and manual test runs. It verifies CORS preflight, rejected input, the v1.0.0 synthetic probability within 0.000001, persistence across container recreation and browser scoring. A failed check blocks downstream jobs. Only successful main pushes deploy the static Pages demo and only successful version tag pushes publish images. Manual runs and pull requests have no deployment job enabled. The browser test registers a disposable user, signs in, reloads the session, scores a sample, reviews history and signs out. API tests verify that a second account cannot read the first account’s records.
 
+## AWS EC2 deployment
+
+[Module 4 deployment guide](docs/Module-4-EC2.md) covers the Ubuntu host, single-IP SSH access, the HTTPS proxy, versioned images, rollback and teardown. The [Terraform tests](infra/ec2/stack.tftest.hcl) use a mock AWS provider. The integration workflow rehearses HTTPS on a disposable runner before a versioned release can produce a deployment archive.
+
+[Module 4 verification checklist](docs/evidence/module-4/README.md) separates CI results from live AWS evidence. No public EC2 URL has been verified yet.
+
 ## Automated quality checks
 
 GitHub Actions runs migration checks, backend tests, frontend lint and

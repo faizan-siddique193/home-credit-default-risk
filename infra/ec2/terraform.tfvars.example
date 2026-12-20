@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars locally and replace all example values.
+account_id = "123456789012"
+region = "us-east-1"
+admin_cidr = "192.0.2.10/32"
+# Supply public_key via TF_VAR_public_key from the public .pub file.
+instance_type = "t3.medium"
