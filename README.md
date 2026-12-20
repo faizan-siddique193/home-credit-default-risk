@@ -14,7 +14,11 @@ The configured project repository is
 [faizan-siddique193/home-credit-default-risk](https://github.com/faizan-siddique193/home-credit-default-risk).
 
 See the [Module 1 verification guide](docs/evidence/module-1/README.md)
-for branch conventions and independent PHP and frontend checks.
+for branch conventions, run history and failure isolation results.
+
+| PHP backend CI | Frontend CI |
+|---|---|
+| ![Passing PHP run](docs/evidence/module-1/50629720071.png) | ![Passing frontend run](docs/evidence/module-1/50629898920.png) |
 
 ## Project status
 
