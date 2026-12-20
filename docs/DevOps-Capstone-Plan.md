@@ -64,10 +64,12 @@ Wait for healthy services before each request. Verify a known fixture via the UI
 
 ## Module 4 — AWS EC2 deployment · 20 marks
 
+[Verified EC2 deployment and measurements](evidence/module-4/README.md). Optional lifecycle drills and teardown are separate.
+
 1. [ ] Confirm AWS account authorization, budget, region and demonstration period before provisioning. Measure the running stack's memory, disk and CPU needs. Choose a compatible Ubuntu or Amazon Linux instance and record its type, architecture, storage and OS. Set a budget alert and plan cleanup.
-2. [ ] Provision EC2 with a key pair. Limit SSH 22 to the administrator's trusted source. Expose HTTPS 443 and HTTP 80 only where needed for redirects or certificate setup. Keep application ports 3000 and 8000 private behind a host reverse proxy. Restrict published Docker ports to loopback where appropriate.
-3. [ ] Install Docker Engine and the Compose plugin. Verify versions and available disk. Configure DNS and TLS, forward traffic to Next.js, set the public origin in PHP and configure persistent storage. Supply production settings outside Git. Use read-only registry credentials if necessary.
-4. [ ] Deploy the approved Compose configuration and tested release digests. Pull images and run `docker compose up -d --no-build --wait` with the production configuration. Check status, health and logs. Record the release SHA, digests and previous working configuration.
+2. [x] Provision EC2 with a key pair. Limit SSH 22 to the administrator's trusted source. Expose HTTPS 443 and HTTP 80 only where needed for redirects or certificate setup. Keep application ports 3000 and 8000 private behind a host reverse proxy. Restrict published Docker ports to loopback where appropriate.
+3. [x] Install Docker Engine and the Compose plugin. Verify versions and available disk. Configure DNS and TLS, forward traffic to Next.js, set the public origin in PHP and configure persistent storage. Supply production settings outside Git. Use read-only registry credentials if necessary.
+4. [x] Deploy the approved Compose configuration and tested release digests. Pull images and run `docker compose up -d --no-build --wait` with the production configuration. Check status, health and logs. Record the release SHA, digests and previous working configuration.
 5. [ ] From an external browser test HTTPS, login, prediction, history and logout. Confirm inference via the public proxy and verify private ports are inaccessible externally. Reboot and check recovery. Rehearse rollback using the previous compatible digests and a backed-up data volume.
 6. [ ] Measure deployment duration, startup time, request latency and resource use. Record sample count, warm-up, test inputs and method. Preserve actual observations for the manuscript. Keep the demo available for assessment and retire billable resources when authorized.
 
@@ -92,7 +94,7 @@ ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml
 
 4. [ ] Confirm the target peer-reviewed journal and obtain its official Overleaf template. Port `paper/draft.md`, `paper/references.bib` and validated figures into `paper/`. Resolve comments from `final-review.md` and `references-check.md`.
 5. [ ] Cover the research question, baseline, approved novelty, dataset access, preprocessing, experimental design, results, limitations and ethics. Describe reconstruction limits honestly. Distinguish full and compact holdout metrics, calibration, fairness and low recall. Do not claim an exact baseline replication or real-world lending suitability.
-6. [ ] Add the required section **System Architecture, DevOps Pipeline & Reproducibility**. Include the architecture diagram, PHP worker, Compose setup, independent checks, combined gate, EC2 measurements, Ansible results, dependency versions, seed, split, hashes and reproduction commands.
+6. [x] Add the required section **System Architecture, DevOps Pipeline & Reproducibility**. Include the architecture diagram, PHP worker, Compose setup, independent checks, combined gate, EC2 measurements, Ansible results, dependency versions, seed, split, hashes and reproduction commands.
 7. [ ] Compile in Overleaf, resolve references and inspect all figures and tables. Commit the complete buildable source, bibliography, required template assets, figures and `paper/Journal_Manuscript.pdf`. Verify a clean build and link the PDF and journal details in README.
 
 **Evidence** — Inventory, playbook, both execution logs, per-container verification, manuscript source and compiled PDF.

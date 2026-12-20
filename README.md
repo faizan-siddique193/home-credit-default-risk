@@ -1,5 +1,9 @@
 # CreditLens
 
+**Temporary Sydney EC2 demo** · [Score a synthetic applicant](https://3-25-229-129.sslip.io/score) · [PHP health](https://3-25-229-129.sslip.io/api/health)
+
+Verified on 20 December 2026. Automatic stop is scheduled for 21 December 2026 at 02:32 UTC. The IP-based hostname can change ownership after shutdown. Use only synthetic inputs and disposable credentials during the active window. See [captured evidence](docs/evidence/module-4/README.md) afterward.
+
 CreditLens is a research and demonstration project for Home Credit default-risk
 prediction. It combines a reproducible machine-learning pipeline with a web
 platform that presents calibrated risk estimates and plain-language reasons.
@@ -68,8 +72,7 @@ The target is provisional. No submission or publication is claimed.
 [Bibliography](paper/references.bib) | [Overleaf import](paper/overleaf.zip)
 
 Import the ZIP into Overleaf with pdfLaTeX and `main.tex`. CI uses pdfLaTeX,
-BibTeX and two further pdfLaTeX passes. Author details, Overleaf verification
-and measured EC2 results remain pending.
+BibTeX and two further pdfLaTeX passes. Author details and Overleaf verification remain pending.
 
 ## Repository
 
@@ -440,7 +443,7 @@ The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Comp
 
 [Module 4 deployment guide](docs/Module-4-EC2.md) covers the Ubuntu host, single-IP SSH access, the HTTPS proxy, versioned images, rollback and teardown. The [Terraform tests](infra/ec2/stack.tftest.hcl) use a mock AWS provider. The integration workflow rehearses HTTPS on a disposable runner before a versioned release can produce a deployment archive.
 
-[Module 4 verification checklist](docs/evidence/module-4/README.md) separates CI results from live AWS evidence. No public EC2 URL has been verified yet.
+[Module 4 verification checklist](docs/evidence/module-4/README.md) separates CI results from live AWS evidence. The v1.1.0 deployment passed external TLS, account and prediction tests.
 
 ## Automated quality checks
 

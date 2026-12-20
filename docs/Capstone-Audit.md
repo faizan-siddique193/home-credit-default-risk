@@ -21,13 +21,13 @@ and [journal PDF](../paper/Journal_Manuscript.pdf).
 
 ## 4. EC2
 
-[Terraform, bootstrap and HTTPS checks](evidence/module-4/README.md) are prepared. AWS deployment is excluded from this review. Actual instance details, inbound rule screenshots, public URL, live demonstration and measured EC2 performance remain pending.
+[Live deployment evidence](evidence/module-4/README.md) records both v1.1.0 digests on Ubuntu in Sydney, the restricted security group, public TLS, PHP health and authenticated scoring. The deployment is time-limited.
 
 ## 5. Ansible and manuscript
 
 - [Execution logs](evidence/module-5/README.md) include Debian, Alpine and Caddy on Linux. The second pass required no changes. The script checks that the container IDs stay fixed.
-- [The manuscript](../paper/main.tex) includes the required reproducibility section. The [CI build](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50649426680) produced the PDF and [Overleaf import](../paper/overleaf.zip). The ZIP matches the committed TeX, diagram and bibliography.
-- **Open.** The draft is anonymous and the IEEE journal target is provisional. Confirm authorship, venue and any required instructor approval of the contribution. Compilation in Overleaf and live EC2 measurements have not been verified.
+- [The manuscript](../paper/main.tex) includes the required reproducibility section. The [CI build](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50677183036) produced the PDF and [Overleaf import](../paper/overleaf.zip). The ZIP matches the committed TeX, diagram and bibliography.
+- **Open.** The draft is anonymous and the IEEE journal target is provisional. Confirm authorship, venue and any required instructor approval of the contribution. The journal includes EC2 observations. Compilation in Overleaf remains pending.
 
 ## Rebuild the project report
 

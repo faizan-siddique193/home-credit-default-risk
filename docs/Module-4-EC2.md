@@ -1,6 +1,6 @@
 # Module 4 · CreditLens on AWS EC2
 
-The [Terraform stack](../infra/ec2/main.tf) creates an isolated VPC, a public subnet and internet gateway, a security group, an imported SSH public key, an Ubuntu 24.04 x86-64 instance and an automatically assigned public IPv4 address. The default is a t3.medium with 32 GiB of encrypted gp3 storage. These are proposed lab settings. Review regional costs, quotas and the expected demo period before provisioning.
+The [Terraform stack](../infra/ec2/main.tf) creates an isolated VPC, a public subnet and internet gateway, a security group, an imported SSH public key, an Ubuntu 24.04 x86-64 instance and an automatically assigned public IPv4 address. The default is a t3.medium with 32 GiB of encrypted gp3 storage. The [verified Sydney deployment](evidence/module-4/README.md) overrides the default with t3.small. Review regional costs, quotas and the expected demo period before provisioning.
 
 ```text
 Internet → public IPv4 address → Caddy 443 → Next.js 3000 → PHP 80 → Python worker
@@ -14,7 +14,7 @@ Only Caddy publishes web ports. The [EC2 overlay](../deploy/ec2/compose.ec2.yml)
 
 ## Demo limits
 
-Use us-east-1 (Northern Virginia) and one on-demand t3.medium with standard CPU credits. This matches the local 4 GiB Docker test environment and avoids Spot interruption. Use a $1 monitoring target for a six-hour demonstration and check the current account pricing first. This is not an enforced spending cap. [EC2](https://aws.amazon.com/ec2/instance-types/t3/), [public IPv4](https://aws.amazon.com/vpc/pricing/), [gp3](https://aws.amazon.com/ebs/pricing/) and transfer charges depend on usage and account credits.
+Use the creditlens profile in ap-southeast-2 (Sydney) and one on-demand t3.small with standard CPU credits. Preserve the local terraform.tfvars.json and state for this deployment. Use a $1 monitoring target for a six-hour demonstration and check the current account pricing first. This is not an enforced spending cap. [EC2](https://aws.amazon.com/ec2/instance-types/t3/), [public IPv4](https://aws.amazon.com/vpc/pricing/), [gp3](https://aws.amazon.com/ebs/pricing/) and transfer charges depend on usage and account credits.
 
 Cloud-init enables a systemd poweroff timer six hours after each boot. Confirm it with `systemctl list-timers creditlens-stop.timer`. A reboot restarts that window. Verify stopping in EC2, particularly if cloud-init failed. After stopping, storage still incurs charges. Terminate through Terraform after preserving the required evidence. A stop and start can change the address. Update DNS, rerun the deployment with the current host and update any saved URL.
 

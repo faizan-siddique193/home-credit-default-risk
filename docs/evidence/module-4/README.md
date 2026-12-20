@@ -1,6 +1,22 @@
-# Module 4 verification checklist
+# Module 4 | Sydney deployment
 
-Use the [deployment guide](../../Module-4-EC2.md). The proposed instance is Ubuntu 24.04 on t3.medium with an encrypted 32 GiB gp3 disk. The proposed inbound rules are TCP 22 from one administrator /32 and TCP 80 and 443 from the internet. Application container ports have no public mappings.
+**Temporary Sydney EC2 demo** · [Score a synthetic applicant](https://3-25-229-129.sslip.io/score) · [PHP health](https://3-25-229-129.sslip.io/api/health)
+
+Verified on 20 December 2026. Automatic stop is scheduled for 21 December 2026 at 02:32 UTC. The IP-based hostname can change ownership after shutdown. Use only synthetic inputs and disposable credentials during the active window. See [captured evidence](live/) afterward.
+
+## Verified infrastructure
+
+- [AWS CLI results](live/aws.json) show a running t3.small in ap-southeast-2c, both EC2 checks passing, IMDSv2 required and an encrypted 32 GiB gp3 disk. Terraform reported no drift after deployment.
+- [Security group screenshot](live/inbound.png) shows the redacted AWS CLI inbound rules rendered in Chrome. TCP 22 accepts one administrator /32. Only TCP 80 and 443 are public. [Compose output](live/deployment.txt) confirms that Caddy alone publishes ports.
+- [Host measurements](live/runtime.txt) capture Ubuntu 24.04.5, Docker 29.10.2, Compose 5.8.1, CPU, memory, disk, the timer and both deployed digests. Host memory use was 587 MiB at one observation. The six-hour timer restarts on boot. Stopped storage persists. See [teardown instructions](../../Module-4-EC2.md).
+
+## External verification
+
+Chrome returned [HTTP 200 over TLS 1.3](live/tls.txt) for the [scoring interface](live/public-ui.png) and [PHP health endpoint](live/php-health.png). The test adds the observed browser URL above each capture. No certificate bypass or private CA was used.
+
+The [deployment](live/deployment.txt) reached HTTPS health in 36 seconds from container startup, excluding image pulls. The [external API test](live/https.json) checked redirection, secure cookies, inference, protected history and logout. One synthetic standard request from the workstation took 6.026 seconds with no deliberate warm-up. This includes network time. Its probability was 0.04930244.
+
+The [browser journey](live/browser.txt) used a separate synthetic form example and returned 5.5% and 7%. Review the [comparison](live/applicant-comparison.png), [history](live/history.png), [details](live/detail.png) and [logout](live/signed-out.png).
 
 ## Repository checks
 
@@ -20,18 +36,8 @@ The [versioned workflow](https://github.com/faizan-siddique193/home-credit-defau
 
 The [v1.1.0 HTTPS rehearsal](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50647921886) pulled both tags anonymously, checked their [digests](v1.1.0/digests.txt) and source revision, and ran the release Compose configuration with host ports disabled. Both [application containers](v1.1.0/https-compose.txt) reported healthy.
 
-The [HTTPS test](v1.1.0/https.json) used Caddy's local CA on the runner. It verified redirection, registration, login, secure cookies, prediction, protected history and logout. One synthetic prediction took 2.298 seconds and returned a 4.93% probability. Public certificate trust, EC2 performance and internet reachability remain unverified.
+The [HTTPS test](v1.1.0/https.json) used Caddy's local CA on the runner. It verified redirection, registration, login, secure cookies, prediction, protected history and logout. One synthetic prediction took 2.298 seconds and returned a 4.93% probability. See the separate EC2 observations above.
 
-## Live evidence still required
+## Operations after assessment
 
-- [ ] AWS account authorization, region, budget alert, demo dates, administrator IP and DNS hostname confirmed.
-- [x] Gated release containing login and the EC2 deployment bundle, with verified image digests.
-- [ ] Redacted EC2 instance view with real type, OS, region, storage and health.
-- [ ] Redacted security group screenshot showing administrator-only SSH and public web ports.
-- [ ] Terminal output from cloud-init, Docker Engine, Compose and running services.
-- [ ] Public HTTPS URL in the root README and live browser captures of the UI, PHP response and synthetic prediction.
-- [ ] External HTTPS check output, observed latency with sample count, startup time, memory, CPU and disk measurements.
-- [ ] Authorized reboot and rollback test using backed-up records.
-- [ ] Post-assessment teardown and confirmation of released resources.
-
-Do not publish private keys, AWS credentials, tokens, session cookies, account IDs, Terraform state or private administrator addresses. Use synthetic data throughout.
+No reboot, rollback or teardown was performed during the demo. Preserve any required data and retire the stack when the assessment is complete.
