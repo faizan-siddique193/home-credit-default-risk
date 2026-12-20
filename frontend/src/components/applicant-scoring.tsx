@@ -4,6 +4,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import {
   applicantFieldGroups,
   emptyApplicantForm,
+  inputsForMode,
   sampleApplicantForm,
   toApplicantPayload,
   validateApplicantField,
@@ -74,7 +75,7 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
     setScoreError("");
     setResult(null);
     setComparison(null);
-    const inputs = mode === "thin_file" ? { ...values, EXT_SOURCE_1: "" } : values;
+    const inputs = inputsForMode(values, mode);
     const nextErrors = validateApplicantForm(inputs);
     setErrors(nextErrors);
     const firstInvalidField = applicantFieldGroups

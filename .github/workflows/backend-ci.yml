@@ -1,0 +1,40 @@
+name: PHP backend CI
+on:
+  push:
+    paths: ['backend-php/**', '.github/workflows/backend-ci.yml']
+  pull_request:
+    paths: ['backend-php/**', '.github/workflows/backend-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: composer install --working-dir=backend-php --prefer-dist --no-interaction
+      - name: Validate PHP syntax
+        run: find backend-php/{src,tests,public,scripts} -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: backend-php/vendor/bin/phpunit -c backend-php/phpunit.xml --log-junit phpunit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phpunit-report
+          path: phpunit.xml
+      - name: Package PHP sources and dependency manifests
+        run: tar -czf backend-php.tar.gz -C backend-php public src scripts composer.json composer.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: php-backend
+          path: backend-php.tar.gz

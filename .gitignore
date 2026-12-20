@@ -11,6 +11,7 @@ htmlcov/
 
 # Local data and credentials
 data/
+dataset/application_*.csv
 .env
 .env.*
 !.env.example

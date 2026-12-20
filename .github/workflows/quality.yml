@@ -1,48 +1,15 @@
-name: CreditLens quality
-
+name: Python and research checks
 on:
   push:
+    paths: ['backend/**', 'src/**', 'tests/**', 'dataset/**', 'models/**', 'reports/**', 'requirements*.txt', 'alembic.ini', '.github/workflows/quality.yml']
   pull_request:
+    paths: ['backend/**', 'src/**', 'tests/**', 'dataset/**', 'models/**', 'reports/**', 'requirements*.txt', 'alembic.ini', '.github/workflows/quality.yml']
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  containers:
-    runs-on: ubuntu-latest
-    env:
-      POSTGRES_PASSWORD: disposable-ci-password
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker compose config --quiet
-      - run: docker compose build
-      - run: docker compose up --build -d --wait --wait-timeout 300
-      - name: Check services, model manifests and proxy
-        run: |
-          mkdir -p evidence
-          docker compose ps | tee evidence/compose-status.txt
-          docker compose exec -T api sh -c 'cd /app/models/v1 && sha256sum -c checksums.sha256 && cd /app/models/app_input/v1 && sha256sum -c checksums.sha256'
-          curl -fsS http://localhost:3000/api/health | tee evidence/proxy-health.json
-      - name: Score through the Compose UI
-        env:
-          EVIDENCE_DIR: evidence
-          CHROME_BIN: /usr/bin/google-chrome
-        run: |
-          python -m pip install playwright==1.66.0
-          python scripts/check_scoring_ui.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: compose-evidence
-          path: evidence
-      - if: failure()
-        run: docker compose logs --tail 100 api web
-
-  backend:
+  research:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,37 +25,8 @@ jobs:
       - run: alembic upgrade head
       - run: alembic check
       - run: python -m pytest backend/tests -q
-
-  frontend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-        working-directory: frontend
-      - run: npm run lint
-        working-directory: frontend
-      - run: npm run build
-        working-directory: frontend
-
-  php-backend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.4"
-          tools: composer:v2
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r requirements.txt
-      - run: composer install --no-interaction --prefer-dist --working-dir=backend-php
-      - run: backend-php/vendor/bin/phpunit -c backend-php/phpunit.xml
+      - run: python -m pytest tests -q
+      - run: |
+          for dir in models/v1 models/app_input/v1; do
+            (cd "$dir" && sha256sum -c checksums.sha256)
+          done

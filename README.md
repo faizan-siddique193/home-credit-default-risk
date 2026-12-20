@@ -10,8 +10,11 @@ platform that presents calibrated risk estimates and plain-language reasons.
 
 ## Repository
 
-The public source repository is
-[hayat-ishfaq/Home-Credit](https://github.com/hayat-ishfaq/Home-Credit).
+The configured project repository is
+[faizan-siddique193/home-credit-default-risk](https://github.com/faizan-siddique193/home-credit-default-risk).
+
+See the [Module 1 verification guide](docs/evidence/module-1/README.md)
+for branch conventions and independent PHP and frontend checks.
 
 ## Project status
 
@@ -33,7 +36,8 @@ The uploaded tables have been validated: `application_train.csv` has 307,511
 rows and 122 columns, including `TARGET`; `application_test.csv` has 48,744
 rows and 121 columns and does not include `TARGET`. The training-table column
 inventory, observed types, missingness and paraphrased descriptions are in
-[docs/data_dictionary.csv](docs/data_dictionary.csv).
+[dataset/data_dictionary.csv](dataset/data_dictionary.csv).
+See [dataset preparation](dataset/README.md) for source validation and sampling.
 The EDA notebook is [notebooks/01_application_eda.ipynb](notebooks/01_application_eda.ipynb);
 its derived summaries and figures are saved under `reports/eda/`. The notebook
 uses the labeled training table only.

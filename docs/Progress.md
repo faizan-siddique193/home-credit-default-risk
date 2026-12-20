@@ -1,5 +1,7 @@
 # CreditLens: Project Progress
 
+DevOps capstone progress is tracked separately in the [Module 1 verification guide](evidence/module-1/README.md). The completion figure below covers the research project.
+
 Track overall development of the Home Credit default-risk lab, research paper and CreditLens web app.
 
 **Last updated:** 11 December 2026
@@ -192,7 +194,7 @@ original public scoring criterion would require a hosted API.
 - `TARGET` counts: 282,686 non-default labels (0) and 24,825 payment-difficulty labels (1), an 8.07% positive rate.
 - `DAYS_EMPLOYED=365243` occurs 55,374 times; preserve as the known sentinel anomaly for preprocessing.
 - `application_test.csv`: 48,744 rows, 121 columns, no `TARGET`; retained only as the competition test split, not for training or validation.
-- All 122 training-table columns are documented in `docs/data_dictionary.csv`, with observed dtype and missingness. Descriptions are paraphrased from the Home Credit column-description file; the source revision is linked in README.
+- All 122 training-table columns are documented in `dataset/data_dictionary.csv`, with observed dtype and missingness. Descriptions are paraphrased from the Home Credit column-description file; the source revision is linked in README.
 
 ## CL-003 Exploratory data analysis (complete)
 

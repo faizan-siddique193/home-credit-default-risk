@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const pages = process.env.PAGES_BUILD === "true";
 
 const nextConfig: NextConfig = {
+  // Restricted Windows hosts can block loopback traffic between build workers.
+  experimental: process.env.CREDITLENS_BUILD_THREADS === "1"
+    ? { turbopackPluginRuntimeStrategy: "workerThreads" }
+    : undefined,
   output: pages ? "export" : "standalone",
   basePath: pages ? process.env.PAGES_BASE_PATH : "",
   trailingSlash: pages,

@@ -394,6 +394,10 @@ export function validateApplicantField(
   return undefined;
 }
 
+export function inputsForMode(values: ApplicantFormValues, mode: "standard" | "thin_file" | "compare") {
+  return mode === "thin_file" ? { ...values, EXT_SOURCE_1: "" } : values;
+}
+
 export function validateApplicantForm(
   values: ApplicantFormValues,
 ): ApplicantFormErrors {
