@@ -1,0 +1,88 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{graphicx,url}
+\begin{document}
+\title{How Much Ranking Performance Survives Missing Credit Scores? A Reproducible Home Credit Study}
+\author{Anonymous manuscript for review}
+\maketitle
+\begin{abstract}
+We measure how default prediction changes when an application lacks external scores or is restricted to fields available on a short form. On a stratified holdout of 61,503 applications, removing three external scores reduced XGBoost average precision from 0.2512 to 0.1840. A separate 14-field form reached 0.1752. Sigmoid calibration increased the Brier score in both full and reduced settings. A containerized research application exposes the compact models and supports verification of authenticated scoring without distributing applicant records. The results quantify the cost of restricted inputs on this split and highlight the need for separate operating-point validation.
+\end{abstract}
+\begin{IEEEkeywords}
+Credit scoring, class imbalance, calibration, reproducibility.
+\end{IEEEkeywords}
+
+\section{Introduction}
+A short application form can change the statistical problem a credit model solves. A benchmark may assume access to credit bureau scores that a user cannot supply. We ask how much ranking performance survives when these inputs are removed, and whether probability calibration improves the resulting estimates.
+
+Earlier work compares credit classifiers \cite{qiu2019credit} and studies boosting on balanced Home Credit data \cite{mahmudi2022evaluation}. We revisit the ensemble and explanation approach of Yang et al.~\cite{yang2025interpretable} at the observed class prevalence. The available protocol leaves the split, threshold and several training parameters uncertain. Our reconstruction therefore provides a reference under explicit assumptions. We examine calibration, error costs and explanation stability alongside feature availability.
+
+\section{Data and Methods}
+We used the labeled application table from the Kaggle Home Credit Default Risk competition.\footnote{\url{https://www.kaggle.com/competitions/home-credit-default-risk/data}}
+A stratified split with seed 42 assigned 246,008 applications to training and 61,503 to evaluation. The latter included 4,965 positives (8.07\%). We fitted preprocessing within training folds and used three-fold stratified cross-validation for candidate selection. The evaluation retained natural prevalence. The unlabeled competition test set supplied no outcome measurements.
+
+We compared logistic regression with gradient boosting. The reduced pipeline excludes all three external score variables. This simulated loss of inputs cannot establish performance among people with genuinely sparse histories. The web application uses separate 14- and 13-field models. Multiple fields change between the full benchmark and the web form, so only the targeted ablation isolates removal of the external scores.
+
+We measured ranking with ROC area and average precision (AP), which summarizes precision over recall increments. We assessed probability quality using mean squared probability error (Brier score) and ten-bin expected calibration error (ECE). The illustrative threshold of 0.5 permits a common comparison across fits.
+
+\section{Results}
+\begin{table}[!t]
+\caption{Ranking on the saved holdout. The last two rows are the research form models.}
+\label{rank}
+\centering
+\begin{tabular}{lrr}\hline
+Pipeline & ROC area & AP\\\hline
+Logistic regression & 0.7505 & 0.2355\\
+Full XGBoost & 0.7589 & 0.2512\\
+Without external scores & 0.7035 & 0.1840\\
+Standard form (14 inputs) & 0.6910 & 0.1752\\
+Reduced form (13 inputs) & 0.6765 & 0.1625\\\hline
+\end{tabular}
+\end{table}
+Table~\ref{rank} shows an AP gain of 0.0157 for full XGBoost over logistic regression. Removing external scores cost 0.0672 AP, more than four times that gain. The compact standard form retained about 70\% of full-model AP. This ratio describes the two fitted pipelines on one dataset.
+
+\subsection{Threshold sensitivity}
+A depth-four reconstruction classified every holdout case as negative at 0.5. Its 91.93\% accuracy equaled the majority baseline. The depth-five benchmark identified 90 positives and generated 42 false alarms. Its recall was only 1.81\%. For the calibrated standard model, lowering the threshold from 0.50 to 0.13 raised recall from 5.58\% to 36.96\% and reduced precision from 48.77\% to 26.73\%. The latter threshold arose from an exploratory sweep assigning a missed default five times the cost of a false alarm. Choosing a threshold on these observations requires fresh validation before any operational use.
+
+\subsection{Calibration and explanation stability}
+Sigmoid calibration increased full-model Brier error from 0.06755 to 0.06822 and ECE from 0.00243 to 0.00947. Reduced-model Brier error rose from 0.07059 to 0.07105. These measurements give no evidence of improved probability quality on this split. Across nine training-only fits, global SHAP feature rankings had mean pairwise Spearman correlation 0.901 and minimum 0.870. Individual explanations may still vary even when aggregate rankings agree.
+
+\section{System Architecture, DevOps Pipeline \& Reproducibility}
+\begin{figure}[!t]
+\centering
+\input{architecture.tex}
+\caption{Request path in the HTTPS rehearsal. The PHP service owns session checks and persistent records.}
+\label{arch}
+\end{figure}
+Figure~\ref{arch} traces a scoring request. Docker Compose separates the Next.js interface from the PHP 8.4 service. PHP authenticates users, invokes a Python 3.12 inference worker and scopes history to the signed-in account. A named volume retains records across container replacements. Independent GitHub Actions jobs test frontend and backend changes. A combined gate exercises registration, login, synthetic scoring, protected history and logout before release. The release workflow verifies both image revisions and records their digests.
+
+\subsection{Runtime configuration}
+An Ubuntu Actions runner pulled the two v1.1.0 images. Ansible Core 2.19.15 with community.docker 4.8.1 executed guarded shell commands through Docker. The backend already provided curl 7.88.1. Alpine installed curl 8.24.0 in the frontend. On repetition both containers reported three successful tasks, zero changes and zero failures. The frontend retained its non-root application user. Runtime additions disappear on container replacement.
+
+\subsection{Deployment measurements}
+On a GitHub runner, Caddy terminated local TLS and the synthetic request returned 0.04930 in 2.298 seconds ($n=1$). This single observation cannot characterize latency under load. The EC2 design specifies Ubuntu 24.04, a t3.medium and 32 GiB of encrypted storage. Public TLS, startup time, resource consumption and latency on EC2 remain unmeasured.
+
+\subsection{Reproduction}
+Obtain the labeled CSV under the competition terms. Verify its SHA-256 digest, concatenating the two lines below:
+\begin{verbatim}
+52e96b895b1112e1c853f670e5837271
+9c8441c5ed1c57ac2f7fad559d784f5f
+\end{verbatim}
+The repository pins scikit-learn 1.7.2 and XGBoost 3.4.1. Follow the repository data layout and training sequence. Key commands for selection and the independent container check are:
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python -m src.ml.splits
+python -m src.ml.model_selection
+export IMAGE_TAG=v1.1.0
+docker compose up -d --no-build --wait
+bash ansible/verify.sh
+\end{verbatim}
+The last step requires a Linux Docker control node with the Ansible dependencies above. Release digests and run logs are archived under \texttt{docs/evidence}.
+
+\section{Limitations and Responsible Use}
+The standard model's maximum between-group recall differences were 2.57 percentage points by gender and 7.80 points by age band at 0.5. Low recall restricts interpretation of these descriptive gaps. A single split cannot establish stability across populations, time or lending policies. External validation should estimate uncertainty within each group and evaluate the consequences of false positives as well as missed defaults. The demonstration uses synthetic inputs. Scores and feature attributions should never determine credit eligibility.
+
+\section{Conclusion}
+Removing external scores affected average precision more than switching between the two full-input classifiers. Calibration worsened measured probability error. A compact demonstration can reproduce the scoring workflow, but its evaluation must follow the inputs it actually collects.
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

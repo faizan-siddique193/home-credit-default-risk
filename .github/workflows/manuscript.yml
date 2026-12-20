@@ -1,0 +1,33 @@
+name: Build journal manuscript
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['paper/*.tex', 'paper/*.bib', '.github/workflows/manuscript.yml']
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: paper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-publishers texlive-latex-recommended poppler-utils
+          pdflatex -halt-on-error main.tex
+          bibtex main
+          pdflatex -halt-on-error main.tex
+          pdflatex -halt-on-error main.tex
+          if grep -E 'undefined references|Citation .* undefined|Overfull' main.log; then exit 1; fi
+          mv main.pdf Journal_Manuscript.pdf
+          pdftoppm -scale-to 650 -png Journal_Manuscript.pdf preview
+          zip overleaf.zip main.tex architecture.tex references.bib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: journal
+          path: |
+            paper/Journal_Manuscript.pdf
+            paper/preview-*.png
+            paper/overleaf.zip
