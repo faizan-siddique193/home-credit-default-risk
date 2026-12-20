@@ -63,11 +63,14 @@ On a GitHub runner, Caddy terminated local TLS and the synthetic request returne
 
 \subsection{Reproduction}
 Obtain the labeled CSV under the competition terms. Verify its SHA-256 digest, concatenating the two lines below:
+{\footnotesize
 \begin{verbatim}
 52e96b895b1112e1c853f670e5837271
 9c8441c5ed1c57ac2f7fad559d784f5f
 \end{verbatim}
+}
 The repository pins scikit-learn 1.7.2 and XGBoost 3.4.1. Follow the repository data layout and training sequence. Key commands for selection and the independent container check are:
+{\footnotesize
 \begin{verbatim}
 python -m pip install -r requirements.txt
 python -m src.ml.splits
@@ -76,6 +79,7 @@ export IMAGE_TAG=v1.1.0
 docker compose up -d --no-build --wait
 bash ansible/verify.sh
 \end{verbatim}
+}
 The last step requires a Linux Docker control node with the Ansible dependencies above. Release digests and run logs are archived under \texttt{docs/evidence}.
 
 \section{Limitations and Responsible Use}

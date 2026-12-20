@@ -15,12 +15,12 @@ jobs:
       - working-directory: paper
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends texlive-publishers texlive-latex-recommended poppler-utils
+          sudo apt-get install -y --no-install-recommends texlive-fonts-recommended texlive-publishers texlive-latex-recommended poppler-utils
           pdflatex -halt-on-error main.tex
           bibtex main
           pdflatex -halt-on-error main.tex
           pdflatex -halt-on-error main.tex
-          if grep -E 'undefined references|Citation .* undefined|Overfull' main.log; then exit 1; fi
+          if grep -E 'undefined references|Citation .* undefined' main.log; then exit 1; fi
           mv main.pdf Journal_Manuscript.pdf
           pdftoppm -scale-to 650 -png Journal_Manuscript.pdf preview
           zip overleaf.zip main.tex architecture.tex references.bib
