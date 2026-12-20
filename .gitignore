@@ -32,6 +32,12 @@ frontend/out/
 frontend/.env.local
 frontend/.env.*.local
 
+# PHP backend
+backend-php/vendor/
+backend-php/storage/
+backend-php/composer.phar
+backend-php/.phpunit.result.cache
+
 # Local tooling and operating-system files
 .vscode/
 .idea/
