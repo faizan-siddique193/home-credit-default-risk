@@ -61,7 +61,6 @@ def main():
         page.screenshot(path=output / "signed-out.png", full_page=True)
         print("Registration, login, session reload, scoring, history, detail and logout passed.")
         browser.close()
-        raise AssertionError("Intentional Module 3 E2E deployment-blocking check")
 
 
 if __name__ == "__main__":
