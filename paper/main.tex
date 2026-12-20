@@ -59,7 +59,7 @@ Figure~\ref{arch} traces a scoring request. Docker Compose separates the Next.js
 An Ubuntu Actions runner pulled the two v1.1.0 images. Ansible Core 2.19.15 with community.docker 4.8.1 executed guarded shell commands through Docker. The backend already provided curl 7.88.1. Alpine installed curl 8.24.0 in the frontend. On repetition both containers reported three successful tasks, zero changes and zero failures. The frontend retained its non-root application user. Runtime additions disappear on container replacement.
 
 \subsection{Deployment measurements}
-On a GitHub runner, Caddy terminated local TLS and the synthetic request returned 0.04930 in 2.298 seconds ($n=1$). This single observation cannot characterize latency under load. The EC2 design specifies Ubuntu 24.04, a t3.medium and 32 GiB of encrypted storage. Public TLS, startup time, resource consumption and latency on EC2 remain unmeasured.
+On 20 December 2026 we deployed both release digests on a Sydney EC2 t3.small running Ubuntu 24.04 with 32 GiB of encrypted gp3 storage. The stack passed its HTTPS health check 36 seconds after container startup, excluding image pulls. An external browser verified TLS 1.3. One synthetic prediction returned 0.04930 in 6.026 seconds ($n=1$). A separate browser test verified both variants and protected history. A point sample showed 587 MiB of host memory in use. These observations cannot establish throughput or typical latency.
 
 \subsection{Reproduction}
 Obtain the labeled CSV under the competition terms. Verify its SHA-256 digest, concatenating the two lines below:

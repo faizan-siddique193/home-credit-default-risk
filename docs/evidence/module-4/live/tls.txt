@@ -1,0 +1,2 @@
+https://3-25-229-129.sslip.io/score 200 {'issuer': 'YE1', 'protocol': 'TLS 1.3', 'subjectName': '3-25-229-129.sslip.io', 'validFrom': 1797795560, 'validTo': 1805571559}
+https://3-25-229-129.sslip.io/api/health 200 {'issuer': 'YE1', 'protocol': 'TLS 1.3', 'subjectName': '3-25-229-129.sslip.io', 'validFrom': 1797795560, 'validTo': 1805571559}

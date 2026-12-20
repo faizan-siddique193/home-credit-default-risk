@@ -1,0 +1,40 @@
+{
+  "ObservedUTC": "2026-12-20T20:35:35",
+  "Instance": {
+    "Type": "t3.small",
+    "Zone": "ap-southeast-2c",
+    "State": "running",
+    "PublicIP": "3.25.229.129",
+    "Launch": "2026-12-21T01:32:26+05:00",
+    "IMDSv2": "required",
+    "Disk": {
+      "GiB": 32,
+      "Encrypted": true,
+      "Type": "gp3"
+    }
+  },
+  "Checks": {
+    "System": "ok",
+    "Instance": "ok"
+  },
+  "Inbound": [
+    {
+      "Protocol": "tcp",
+      "From": 80,
+      "To": 80,
+      "Source": "0.0.0.0/0"
+    },
+    {
+      "Protocol": "tcp",
+      "From": 22,
+      "To": 22,
+      "Source": "administrator /32 (redacted)"
+    },
+    {
+      "Protocol": "tcp",
+      "From": 443,
+      "To": 443,
+      "Source": "0.0.0.0/0"
+    }
+  ]
+}

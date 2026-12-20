@@ -1,0 +1,2 @@
+Synthetic comparison: ['5.5%', '7%']
+Registration, login, session reload, scoring, history, detail and logout passed.
