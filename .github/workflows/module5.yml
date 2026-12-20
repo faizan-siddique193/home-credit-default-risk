@@ -1,0 +1,32 @@
+name: Module 5 container checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ansible/**', '.github/workflows/module5.yml']
+permissions:
+  contents: read
+jobs:
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE_TAG: v1.1.0
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/control"
+          source "$RUNNER_TEMP/control/bin/activate"
+          pip install 'ansible-core~=2.19.0'
+          ansible-galaxy collection install community.docker:4.8.1
+          docker compose up --no-build -d --wait --wait-timeout 180
+          ansible-inventory -i ansible/inventory.ini --graph
+          bash ansible/verify.sh
+          curl -fsS http://localhost:3000/api/health
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ansible-proof
+          path: evidence/
+      - if: always()
+        run: docker compose down

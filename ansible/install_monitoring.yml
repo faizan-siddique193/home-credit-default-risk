@@ -1,0 +1,32 @@
+---
+- name: Install and verify curl in each application container
+  hosts: application
+  gather_facts: false
+  tasks:
+    - name: Install curl only when missing
+      ansible.builtin.raw: |
+        set -eu
+        if command -v curl >/dev/null; then exit 0; fi
+        test "$(id -u)" = 0
+        if command -v apk >/dev/null; then
+          apk add --no-cache curl
+        elif command -v apt-get >/dev/null; then
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl
+        else
+          echo "Unsupported package manager" >&2
+          exit 1
+        fi
+        echo CURL_INSTALLED
+      register: installation
+      changed_when: "'CURL_INSTALLED' in installation.stdout_lines"
+
+    - name: Check the installed executable
+      ansible.builtin.raw: curl --version
+      register: diagnostic
+      changed_when: false
+      failed_when: diagnostic.rc != 0 or not diagnostic.stdout.startswith('curl ')
+
+    - name: Report version
+      ansible.builtin.debug:
+        msg: "{{ diagnostic.stdout_lines[0] }}"
