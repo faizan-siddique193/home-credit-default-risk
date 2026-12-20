@@ -1,5 +1,19 @@
 # Home Credit application data
 
+## Published data
+
+[Target counts](target_counts.csv) preserve the actual train and holdout class
+counts for all 307,511 labeled applications. They come from the
+[saved split](../reports/splits/v1/split_metadata.json). The test in
+[tests/test_capstone_data.py](../tests/test_capstone_data.py) checks each cell.
+
+[Example API request](synthetic_request.json) contains the synthetic
+14-field applicant used by the Compose test. It can be posted to
+`/api/predict` with an authenticated session. It has no ground-truth label.
+Neither file substitutes for an authorized sample of applicant rows.
+
+## Reproduce the labeled sample locally
+
 Obtain the two original CSVs from [Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk/data) under the competition access terms. Extract them unchanged into the ignored root `data/` directory. The [dictionary](data_dictionary.csv) documents all 122 training columns. The unlabeled test file has 121 columns.
 
 From the repository root using Python 3.13 and the project environment run

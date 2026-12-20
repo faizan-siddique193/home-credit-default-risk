@@ -8,6 +8,30 @@ platform that presents calibrated risk estimates and plain-language reasons.
 > enter real personal information or use its outputs for real lending decisions.
 > Repository secret handling and reporting guidance are in [SECURITY.md](SECURITY.md).
 
+## Capstone assessment
+
+[Five-module project PDF](docs/CreditLens_Project.pdf) | [Rubric audit](docs/Capstone-Audit.md) |
+[Run the application](#docker-compose) | [Integration evidence](docs/evidence/module-3/README.md)
+
+**Research question.** How much ranking performance survives when applicants
+lack external credit scores? Building on [Yang et al. (2025)](https://arxiv.org/abs/2505.20815),
+we compare missing-score and compact form models on the same saved split,
+then examine calibration, error costs and explanation stability. Removing
+three external scores reduced average precision from 0.2512 to 0.1840.
+The 14-field form scored 0.1752. See the [training and holdout counts](dataset/target_counts.csv)
+and [sample access requirements](dataset/README.md).
+
+```mermaid
+flowchart LR
+  UI[Browser] -->|Local port 3000| Web[Next.js]
+  UI -->|HTTPS rehearsal| Proxy[Caddy]
+  Proxy --> Web
+  Web -->|REST over Compose bridge| PHP[PHP and Apache]
+  PHP -->|Validated features| Worker[Python inference]
+  Worker --> Models[Compact models]
+  PHP --> Records[(Account records)]
+```
+
 ## Module 5 - Ansible and journal manuscript
 
 Use a Linux control node with Docker Compose, authorized Docker access and
@@ -317,10 +341,10 @@ results and model versions.
 ## Access and security
 
 Open the live app, choose **Create account**, enter a fictional email and a
-unique test password of 12–72 bytes, then sign in. Score a synthetic applicant,
+unique test password of 12 to 72 bytes, then sign in. Score a synthetic applicant,
 open **Prediction history**, and select the prediction ID for details.
 **Sign out** revokes the server session. The static Pages export has no API.
-Build from main to use accounts. The earlier v1.0.0 images predate Module 3.
+Build from main or pull v1.1.0 to use accounts. The earlier v1.0.0 images predate Module 3.
 
 | PHP endpoint | Behavior |
 |---|---|
@@ -393,7 +417,7 @@ container. The records volume is mounted at /app/backend-php/storage.
 Use `docker compose down` to stop the stack while retaining records.
 
 The [publisher](.github/workflows/publish-container-images.yml) uses the
-same frontend and backend names as Compose. A release tag such as v1.0.0
+same frontend and backend names as Compose. A release tag such as v1.1.0
 produces versioned images. Stable release tags also get latest. The [v1.0.0 images](docs/evidence/module-2/github/verified-digests.txt) passed a clean pull and prediction test. To pull a published
 release, set IMAGE_PREFIX and IMAGE_TAG, authenticate to GHCR if required,
 then use `docker compose pull` and `docker compose up -d --no-build --wait`.
@@ -410,7 +434,7 @@ root. It recreates the test backend and checks the saved record. Run
 
 ![Passing combined workflow](docs/evidence/module-3/50636573501.png)
 
-The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Compose checks on pushes, pull requests and manual test runs. It verifies CORS preflight, rejected input, the v1.0.0 synthetic probability within 0.000001, persistence across container recreation and browser scoring. A failed check blocks downstream jobs. Only successful main pushes deploy the static Pages demo and only successful version tag pushes publish images. Manual runs and pull requests have no deployment job enabled. The browser test registers a disposable user, signs in, reloads the session, scores a sample, reviews history and signs out. API tests verify that a second account cannot read the first account’s records.
+The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Compose checks on pushes, pull requests and manual test runs. It verifies CORS preflight, rejected input, the synthetic reference probability within 0.000001, persistence across container recreation and browser scoring. A failed check blocks downstream jobs. Only successful main pushes deploy the static Pages demo and only successful version tag pushes publish images. Manual runs and pull requests have no deployment job enabled. The browser test registers a disposable user, signs in, reloads the session, scores a sample, reviews history and signs out. API tests verify that a second account cannot read the first account's records.
 
 ## AWS EC2 deployment
 
