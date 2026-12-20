@@ -193,7 +193,7 @@ export default function Home() {
             <p className="eyebrow">CURRENT CONFIGURATION</p>
             <h2 id="configuration-title">Active model and threshold</h2>
           </div>
-          <p>Read from the public API settings.</p>
+          <p>Read from your account settings.</p>
         </div>
           <div className="dashboard-info-grid">
             <section

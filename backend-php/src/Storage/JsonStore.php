@@ -6,8 +6,11 @@ namespace CreditLens\Storage;
 
 final class JsonStore
 {
-    public function __construct(private readonly string $storageDir)
+    public function __construct(private readonly string $storageDir, private readonly ?string $owner = null)
     {
+        if ($owner !== null && !self::isValidUuid($owner)) {
+            throw new \InvalidArgumentException('Invalid owner.');
+        }
         if (!is_dir($this->storageDir)) {
             if (!mkdir($this->storageDir, 0775, true) && !is_dir($this->storageDir)) {
                 throw new \RuntimeException("Failed to create storage directory: {$this->storageDir}");
@@ -116,6 +119,6 @@ final class JsonStore
         if (!preg_match('/^[a-z0-9_]+$/', $collection)) {
             throw new \InvalidArgumentException("Invalid collection name: {$collection}");
         }
-        return $this->storageDir . DIRECTORY_SEPARATOR . $collection . '.json';
+        return $this->storageDir . DIRECTORY_SEPARATOR . ($this->owner ? $this->owner . '_' : '') . $collection . '.json';
     }
 }

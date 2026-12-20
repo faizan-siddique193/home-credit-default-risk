@@ -73,7 +73,7 @@ jobs:
           docker compose up -d --no-build --wait --wait-timeout 180
           docker compose ps
           curl -fsS http://127.0.0.1:3000/api/health
-          python -c "import scripts.check_compose as c; result=c.request('/predict',{'variant':'standard','applicant':c.SAMPLE}); print(result['default_probability']); assert 0 <= result['default_probability'] <= 1 and len(result['reasons']) == 5"
+          python -c "import scripts.check_compose as c; c.register_and_login(); result=c.request('/predict',{'variant':'standard','applicant':c.SAMPLE}); print(result['default_probability']); assert 0 <= result['default_probability'] <= 1 and len(result['reasons']) == 5"
           cat verified-digests.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

@@ -64,6 +64,7 @@ export async function apiRequest<T>(
     ...requestOptions,
     headers,
     cache: "no-store",
+    credentials: "include",
   });
 
   if (response.status === 204) {
@@ -80,6 +81,9 @@ export async function apiRequest<T>(
     }
   }
 
+  if (response.status === 401 && !path.startsWith("/auth/") && typeof window !== "undefined") {
+    window.dispatchEvent(new Event("creditlens-expired"));
+  }
   if (!response.ok) {
     throw new ApiError(getErrorMessage(response.status), response.status, body);
   }

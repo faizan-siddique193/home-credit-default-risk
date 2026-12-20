@@ -3,8 +3,10 @@
 import json
 import os
 import subprocess
+import secrets
+from http.cookiejar import CookieJar
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
 BASE = os.getenv("DEMO_URL", "http://127.0.0.1:3000").rstrip("/") + "/api"
 SAMPLE = {
@@ -17,10 +19,32 @@ SAMPLE = {
 }
 
 
+client = build_opener(HTTPCookieProcessor(CookieJar()))
+
+
+def expect_error(status, path, payload=None):
+    try:
+        request(path, payload)
+    except HTTPError as exc:
+        assert exc.code == status and json.load(exc)["detail"], (path, exc.code)
+    else:
+        raise AssertionError(f"{path} did not return {status}")
+
+
+def register_and_login():
+    account = {"email": secrets.token_hex(10) + "@example.invalid", "password": secrets.token_urlsafe(24)}
+    request("/auth/register", account)
+    request("/auth/login", account)
+    assert request("/auth/session")["email"] == account["email"]
+    return account
+
+
 def request(path, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
     req = Request(BASE + path, data=data, headers={"Content-Type": "application/json"})
-    with urlopen(req, timeout=90) as response:
+    with client.open(req, timeout=90) as response:
+        if response.status == 204:
+            return None
         return json.load(response)
 
 
@@ -45,6 +69,9 @@ def main():
         raise SystemExit("Set COMPOSE_PROJECT_NAME to a disposable local stack before testing.")
     assert request("/health")["status"] == "ok"
     check_cors()
+    expect_error(401, "/predictions")
+    expect_error(401, "/predict", {"variant": "standard", "applicant": SAMPLE})
+    first = register_and_login()
     before = request("/predictions")["total"]
     try:
         request("/predict", {"variant": "invalid", "applicant": SAMPLE})
@@ -69,6 +96,17 @@ def main():
     detail = request("/predictions/" + record["id"])
     assert detail["id"] == record["id"] and detail["default_probability"] == probability
     print("Prediction detail survived backend container recreation.")
+    path = "/predictions/" + record["id"]
+    request("/auth/logout", {})
+    expect_error(401, path)
+    register_and_login()
+    assert request("/predictions")["total"] == 0
+    expect_error(404, path)
+    request("/auth/logout", {})
+    request("/auth/login", first)
+    assert request(path)["id"] == record["id"]
+    request("/auth/logout", {})
+    print("Only the original account could list and retrieve its prediction.")
 
 
 if __name__ == "__main__":

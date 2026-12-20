@@ -10,6 +10,7 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       PYTHON_BIN: ${PYTHON_BIN:-/opt/venv/bin/python}
       MODEL_ROOT: ${MODEL_ROOT:-/app/models}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       STORAGE_DIR: /app/backend-php/storage
     volumes:
       - records:/app/backend-php/storage

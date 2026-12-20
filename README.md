@@ -57,16 +57,16 @@ copy was consulted at a [pinned source revision](https://raw.githubusercontent.c
 
 ### Quick web demo
 
-Use Python 3.13, Node.js 22 and a local shell from the project root. The
+Use [Docker Compose](#docker-compose) for the full demo. For local development use PHP 8.4, Composer, Python 3.13 and Node.js 22 from the project root. The
 following setup does not publish or expose the application outside localhost.
 
 ```powershell
 python -m pip install -r requirements.txt
-alembic upgrade head
+composer install --working-dir=backend-php
 
 $env:CORS_ALLOWED_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
 
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+php -S 127.0.0.1:8000 -t backend-php/public backend-php/public/index.php
 ```
 
 In a second terminal:
@@ -270,18 +270,34 @@ project root with:
 alembic upgrade head
 ```
 
-The schema includes legacy authentication-related tables, but the current
-application does not expose account, sign-in, sign-up, or API-key management
-flows. These tables are not used to protect the registered API routes.
+This Alembic schema belongs to the separate FastAPI research service. Its public routes do not provide the PHP account controls.
 Application records retain only an applicant hash, not the applicant feature
 values. Successful single, compare and batch scoring requests save prediction
 results and model versions.
 
 ## Access and security
 
-The current application has no sign-in or sign-up flow, and its registered API
-routes are public. Do not expose the API or frontend to untrusted networks.
-Use deployment-level network controls and synthetic applicant data only.
+Open the live app, choose **Create account**, enter a fictional email and a
+unique test password of 12–72 bytes, then sign in. Score a synthetic applicant,
+open **Prediction history**, and select the prediction ID for details.
+**Sign out** revokes the server session. The static Pages export has no API.
+Build from main to use accounts. The earlier v1.0.0 images predate Module 3.
+
+| PHP endpoint | Behavior |
+|---|---|
+| POST /auth/register | Accepts JSON email and password, returns 201 or 409 for duplicate email |
+| POST /auth/login | Verifies the password hash, replaces any prior session and sets an HttpOnly, SameSite=Lax cookie |
+| GET /auth/session | Returns the account ID, email and one-hour expiry, or 401 |
+| POST /auth/logout | Accepts an empty JSON object, revokes the session and expires the cookie |
+| GET /predictions, /predictions/{id}, /batch/{id} | Lists or retrieves the caller's own records. Foreign IDs return 404 |
+
+PHP stores password hashes and session token digests in the persistent volume.
+Account IDs select separate record files for predictions, batches, audit and cost
+settings. Older unowned records are left untouched and excluded. Health, model
+information and fairness reports are public. Writes require JSON and browser
+origins must match CORS_ALLOWED_ORIGINS. Set SESSION_COOKIE_SECURE=true behind
+HTTPS. Use synthetic data only. This demo has no email verification or password
+recovery. Keep the demo on loopback until deployment controls are configured.
 
 ## Audit logs
 
@@ -328,8 +344,7 @@ Invoke-RestMethod http://127.0.0.1:3000/api/health
 Wait for both services to report healthy. Open [Score applicant](http://127.0.0.1:3000/score),
 load the synthetic sample and submit it. Check the prediction in History.
 The direct PHP health endpoint is [on port 8000](http://127.0.0.1:8000/health).
-Both ports bind to loopback. Use synthetic data only. The PHP demo stores
-shared history and is intended for local use.
+Both ports bind to loopback. Use synthetic data only. The PHP demo stores history separately for each account.
 
 [.env.example](.env.example) lists the settings. FRONTEND_PORT and BACKEND_PORT
 select host ports. If the frontend port changes, adjust CORS_ALLOWED_ORIGINS.
@@ -352,7 +367,7 @@ root. It recreates the test backend and checks the saved record. Run
 
 ## Integration and deployment
 
-The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Compose checks on pushes, pull requests and manual test runs. It verifies CORS preflight, rejected input, the v1.0.0 synthetic probability within 0.000001, persistence across container recreation and browser scoring. A failed check blocks downstream jobs. Only successful main pushes deploy the static Pages demo and only successful version tag pushes publish images. Manual runs and pull requests have no deployment job enabled. Registration and per-user history are still pending.
+The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Compose checks on pushes, pull requests and manual test runs. It verifies CORS preflight, rejected input, the v1.0.0 synthetic probability within 0.000001, persistence across container recreation and browser scoring. A failed check blocks downstream jobs. Only successful main pushes deploy the static Pages demo and only successful version tag pushes publish images. Manual runs and pull requests have no deployment job enabled. The browser test registers a disposable user, signs in, reloads the session, scores a sample, reviews history and signs out. API tests verify that a second account cannot read the first account’s records.
 
 ## Automated quality checks
 

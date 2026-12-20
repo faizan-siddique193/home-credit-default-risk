@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountGate, SignOut } from "./account-gate";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -102,6 +103,11 @@ function NavIcon({ name }: { name: (typeof navigation)[number]["icon"] }) {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  if (process.env.NEXT_PUBLIC_STATIC_DEMO === "true") return <Workspace>{children}</Workspace>;
+  return <AccountGate><Workspace>{children}</Workspace></AccountGate>;
+}
+
+function Workspace({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -170,6 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <span className="topbar-title">Home Credit default-risk lab</span>
           <div className="topbar-actions">
+            {process.env.NEXT_PUBLIC_STATIC_DEMO !== "true" && <SignOut />}
             <span className="workspace-tag">
               <span aria-hidden="true" className="workspace-tag-dot" />
               Public dataset

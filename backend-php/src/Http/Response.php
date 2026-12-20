@@ -27,6 +27,7 @@ final class Response
 
     public function send(array $corsHeaders = []): void
     {
+        header('Cache-Control: private, no-store');
         http_response_code($this->statusCode);
         foreach (array_merge($corsHeaders, $this->headers) as $name => $value) {
             header("{$name}: {$value}");
