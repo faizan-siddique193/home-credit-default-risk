@@ -1,0 +1,4 @@
+NAME                              IMAGE                                                                                    COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+creditlens-rehearsal-backend-1    ghcr.io/faizan-siddique193/home-credit-default-risk-backend:v1.1.0                       "docker-php-entrypoi…"   backend    35 seconds ago   Up 26 seconds (healthy)   80/tcp
+creditlens-rehearsal-frontend-1   ghcr.io/faizan-siddique193/home-credit-default-risk-frontend:v1.1.0                      "docker-entrypoint.s…"   frontend   27 seconds ago   Up 15 seconds (healthy)   3000/tcp
+creditlens-rehearsal-proxy-1      caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0   "caddy run --config …"   proxy      27 seconds ago   Up 4 seconds              80/tcp, 443/tcp, 2019/tcp, 443/udp

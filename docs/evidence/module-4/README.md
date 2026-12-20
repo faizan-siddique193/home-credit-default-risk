@@ -18,7 +18,9 @@ The [versioned workflow](https://github.com/faizan-siddique193/home-credit-defau
 - `ghcr.io/faizan-siddique193/home-credit-default-risk-backend@sha256:081ae9fcdc37a55f3e3049bba4cb03c4ee36cb33ab5ddcef8d6d50a719be92e1`
 - `ghcr.io/faizan-siddique193/home-credit-default-risk-frontend@sha256:55de6c715db66a2451c22f673f6a71a60dc2035fce501c273df0de15d5369347`
 
-The release checks ran on GitHub infrastructure. EC2 verification is tracked separately.
+The [v1.1.0 HTTPS rehearsal](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50647921886) pulled both tags anonymously, checked their [digests](v1.1.0/digests.txt) and source revision, and ran the release Compose configuration with host ports disabled. Both [application containers](v1.1.0/https-compose.txt) reported healthy.
+
+The [HTTPS test](v1.1.0/https.json) used Caddy's local CA on the runner. It verified redirection, registration, login, secure cookies, prediction, protected history and logout. One synthetic prediction took 2.298 seconds and returned a 4.93% probability. Public certificate trust, EC2 performance and internet reachability remain unverified.
 
 ## Live evidence still required
 
