@@ -1,0 +1,41 @@
+name: Module 4 release HTTPS rehearsal
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-https.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE_TAG: v1.1.0
+      REVISION: 853e32be073d5a914964da474c76689b74423e7d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - name: Verify anonymous pulls against the published release
+        run: |
+          mkdir evidence
+          cat > expected.txt <<'EOF'
+          ghcr.io/faizan-siddique193/home-credit-default-risk-backend@sha256:081ae9fcdc37a55f3e3049bba4cb03c4ee36cb33ab5ddcef8d6d50a719be92e1
+          ghcr.io/faizan-siddique193/home-credit-default-risk-frontend@sha256:55de6c715db66a2451c22f673f6a71a60dc2035fce501c273df0de15d5369347
+          EOF
+          docker compose pull
+          for image in $(docker compose config --images); do
+            test "${image##*:}" = "$IMAGE_TAG"
+            test "$(docker image inspect "$image" --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" = "$REVISION"
+            docker image inspect "$image" --format '{{index .RepoDigests 0}}'
+          done > images.txt
+          sort images.txt > evidence/digests.txt
+          diff -u expected.txt evidence/digests.txt
+      - name: Exercise HTTPS through Caddy on the runner
+        run: bash deploy/ec2/rehearse.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-https
+          path: evidence/
