@@ -61,7 +61,7 @@ function SignIn() {
           <meter min="0" max="10" value="5.5" aria-label="Standard example, 5.5 percent" />
           <div>Thin-file <strong>7.0%</strong></div>
           <meter min="0" max="10" value="7" aria-label="Thin-file example, 7 percent" />
-          <small>0–10% scale · Synthetic example only</small>
+          <small>0-10% scale | Synthetic example only</small>
         </figure>
       </section>
       <form className="account-card" onSubmit={submit}>
