@@ -462,7 +462,7 @@ This is a course manuscript. No submission or publication is claimed.
 [Bibliography](paper/references.bib) | [Open in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fraw.githubusercontent.com%2Ffaizan-siddique193%2Fhome-credit-default-risk%2Fmain%2Fpaper%2Foverleaf.zip) | [Download ZIP](paper/overleaf.zip)
 
 Import the ZIP into Overleaf with pdfLaTeX and `main.tex`. CI uses pdfLaTeX,
-BibTeX and two further pdfLaTeX passes. [Verified CI build](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50759990224). The hosted Overleaf build is unconfirmed.
+BibTeX and two further pdfLaTeX passes. [Verified CI build](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50768317056). Both pages of the downloaded Overleaf PDF match the text of the clean build. See the [verification record](paper/final-review.md).
 
 ## Automated quality checks
 

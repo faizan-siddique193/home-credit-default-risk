@@ -1,4 +1,12 @@
-# Final paper review report
+# Final PDF verification
+
+Faizan Siddique's [Overleaf PDF](Journal_Manuscript.pdf) was compiled with pdfTeX 1.40.29 (TeX Live 2026). Both pages were visually reviewed. The author, results table, architecture diagram, bibliography and live HTTPS links are present. Extracted text on each page matched the [clean GitHub build](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50768317056). The final LaTeX pass resolved the citations and cross-references.
+
+The [import archive](overleaf.zip) matches main.tex, architecture.tex and references.bib in this directory after line-ending normalization. No separate source export was available from the hosted editor.
+
+PDF SHA-256: `327b42972a6152cbabd68aeaf4dd75af6b8f933c95a093893f5b46c3afcc7056`
+
+## Earlier paper review
 
 **Scope:** CL-083 final proofread and originality preparation.  
 **Status:** The named IEEE manuscript and Overleaf archive supersede the research draft.
@@ -30,7 +38,7 @@ plagiarism check and final manual source review are required.
 
 ## Original review checklist for the research draft
 
-The current manuscript names Faizan Siddique. The IEEEtran source, diagram, references and compiled PDF are in this folder. Overleaf verification remains open. The following items document the original review scope.
+The current manuscript names Faizan Siddique. The IEEEtran source, diagram, references and compiled PDF are in this folder. The downloaded export was reviewed on 21 December 2026. The following items document the original review scope.
 
 1. Insert the confirmed course/venue template.
 2. Convert Markdown tables and figures to the required Word/LaTeX style.

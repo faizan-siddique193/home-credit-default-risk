@@ -95,7 +95,7 @@ ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml
 4. [x] Use the IEEE journal template for IEEE Transactions on Computational Social Systems. Port `paper/draft.md`, `paper/references.bib` and validated figures into `paper/`. Resolve comments from `final-review.md` and `references-check.md`.
 5. [x] Cover the research question, baseline, approved novelty, dataset access, preprocessing, experimental design, results, limitations and ethics. Describe reconstruction limits honestly. Distinguish full and compact holdout metrics, calibration, fairness and low recall. Do not claim an exact baseline replication or real-world lending suitability.
 6. [x] Add the required section **System Architecture, DevOps Pipeline & Reproducibility**. Include the architecture diagram, PHP worker, Compose setup, independent checks, combined gate, EC2 measurements, Ansible results, dependency versions, seed, split, hashes and reproduction commands.
-7. [ ] Compile in Overleaf, resolve references and inspect all figures and tables. Commit the complete buildable source, bibliography, required template assets, figures and `paper/Journal_Manuscript.pdf`. Verify a clean build and link the PDF and journal details in README.
+7. [x] Compile in Overleaf, resolve references and inspect all figures and tables. Commit the complete buildable source, bibliography, required template assets, figures and `paper/Journal_Manuscript.pdf`. Verify a clean build and link the PDF and journal details in README.
 
 **Evidence** — Inventory, playbook, both execution logs, per-container verification, manuscript source and compiled PDF.
 

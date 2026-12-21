@@ -10,7 +10,7 @@ and [journal PDF](../paper/Journal_Manuscript.pdf).
 | 2 | [Compose deployment](evidence/module-4/review/deployment.txt), versioned digests and separate Dockerfiles | None identified |
 | 3 | [Gated release](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50755911989), responsive UI and protected history | None identified |
 | 4 | [Public scoring](https://52-63-176-69.sslip.io/score), [TLS](evidence/module-4/review/tls.txt) and [inbound rules](evidence/module-4/review/inbound.png) | Demonstrate while AWS coverage remains active |
-| 5 | Three-container idempotence, journal source and compiled PDF | Hosted Overleaf build confirmation |
+| 5 | Three-container idempotence, journal source and compiled PDF | [Overleaf PDF checked](../paper/final-review.md) |
 
 ## 1. Source control, research data and independent checks
 
@@ -34,8 +34,8 @@ and [journal PDF](../paper/Journal_Manuscript.pdf).
 ## 5. Ansible and manuscript
 
 - [Execution logs](evidence/module-5/README.md) include Debian, Alpine and Caddy on Linux. The second pass required no changes. The script checks that the container IDs stay fixed.
-- [The manuscript](../paper/main.tex) includes the required reproducibility section. The [CI build](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50759990224) produced the PDF and [Overleaf import](../paper/overleaf.zip). The ZIP matches the committed TeX, diagram and bibliography.
-- Faizan Siddique is the named author. The target is IEEE Transactions on Computational Social Systems. The journal includes EC2 observations. The ZIP and PDF were verified in CI. A hosted Overleaf compile remains unconfirmed.
+- [The manuscript](../paper/main.tex) includes the required reproducibility section. The [CI build](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50768317056) produced the PDF and [Overleaf import](../paper/overleaf.zip). The ZIP matches the committed TeX, diagram and bibliography.
+- Faizan Siddique is the named author. The target is IEEE Transactions on Computational Social Systems. The journal includes EC2 observations. The downloaded Overleaf PDF matches both pages of the clean CI build in text. The import ZIP matches the repository source.
 
 ## Rebuild the project report
 
