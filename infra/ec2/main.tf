@@ -131,8 +131,21 @@ resource "aws_instance" "app" {
   depends_on = [aws_route_table_association.public, aws_vpc_security_group_egress_rule.downloads]
 }
 
+variable "stable_ip" {
+  description = "Keep one Elastic IPv4 address across stops and starts."
+  type        = bool
+  default     = false
+}
+
+resource "aws_eip" "site" {
+  count    = var.stable_ip ? 1 : 0
+  domain   = "vpc"
+  instance = aws_instance.app.id
+  tags     = { Name = "creditlens-https" }
+}
+
 output "public_ip" {
-  value = aws_instance.app.public_ip
+  value = var.stable_ip ? aws_eip.site[0].public_ip : aws_instance.app.public_ip
 }
 output "instance_id" {
   value = aws_instance.app.id

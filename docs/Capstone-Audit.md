@@ -21,7 +21,7 @@ and [journal PDF](../paper/Journal_Manuscript.pdf).
 
 ## 4. EC2
 
-[Live deployment evidence](evidence/module-4/README.md) records both v1.1.0 digests on Ubuntu in Sydney, the restricted security group, public TLS, PHP health and authenticated scoring. The deployment is time-limited.
+[Live deployment evidence](evidence/module-4/README.md) records both v1.1.0 digests on Ubuntu in Sydney, the restricted security group, public TLS, PHP health and authenticated scoring. The current deployment uses an Elastic IP and runs while AWS plan coverage lasts.
 
 ## 5. Ansible and manuscript
 

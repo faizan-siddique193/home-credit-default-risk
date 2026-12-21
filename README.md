@@ -1,8 +1,8 @@
 # CreditLens
 
-**Temporary Sydney EC2 demo** · [Score a synthetic applicant](https://15-134-32-154.sslip.io/score) · [PHP health](https://15-134-32-154.sslip.io/api/health)
+**Sydney EC2 deployment** | [Score a synthetic applicant](https://52-63-176-69.sslip.io/score) | [PHP health](https://52-63-176-69.sslip.io/api/health)
 
-Verified on 21 December 2026. Automatic stop is scheduled for 21 December 2026 at 13:17 UTC. The IP-based hostname can change ownership after shutdown. Use only synthetic inputs and disposable credentials during the active window. See [captured evidence](docs/evidence/module-4/README.md) afterward.
+The service uses an Elastic IP and automatically managed HTTPS. The six-hour timer was disabled on 21 December 2026. Availability depends on the running instance, AWS plan and third-party DNS. Use disposable credentials and synthetic inputs only.
 
 CreditLens is a research and demonstration project for Home Credit default-risk
 prediction. It combines a reproducible machine-learning pipeline with a web

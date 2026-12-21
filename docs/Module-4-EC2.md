@@ -12,7 +12,13 @@ Internet → public IPv4 address → Caddy 443 → Next.js 3000 → PHP 80 → P
 
 Only Caddy publishes web ports. The [EC2 overlay](../deploy/ec2/compose.ec2.yml) removes both local application port mappings and all build contexts. It sets a single HTTPS origin and secure session cookies. The database-free demo uses synthetic accounts and records. Restrict the public demonstration window and monitor registrations and resource use.
 
-## Demo limits
+## Current deployment
+
+The active stack uses `stable_ip = true` in the ignored terraform.tfvars.json. Keep this variable and the local state when planning changes. The Terraform-managed Elastic IP remains allocated through stops and starts. Releasing it invalidates the public hostname. Caddy renews certificates using its persistent volume. The current host runs continuously with Docker enabled and the shutdown timer disabled.
+
+For a replacement host only, the bootstrap defaults to a six-hour demo. To opt into continuous operation on that host after verifying the available credits, run `sudo systemctl disable --now creditlens-stop.timer` and `sudo systemctl enable --now docker`. Use the Terraform public_ip output for the new hostname. Check the credit balance and plan end date in AWS Settings. IPv4 and storage consume credits even if the instance stops.
+
+## Timed demo defaults
 
 Use the creditlens profile in ap-southeast-2 (Sydney) and one on-demand t3.small with standard CPU credits. Preserve the local terraform.tfvars.json and state for this deployment. Use a $1 monitoring target for a six-hour demonstration and check the current account pricing first. This is not an enforced spending cap. [EC2](https://aws.amazon.com/ec2/instance-types/t3/), [public IPv4](https://aws.amazon.com/vpc/pricing/), [gp3](https://aws.amazon.com/ebs/pricing/) and transfer charges depend on usage and account credits.
 

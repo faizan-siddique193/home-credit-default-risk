@@ -1,10 +1,14 @@
 # Module 4 | Sydney deployment
 
-**Temporary Sydney EC2 demo** · [Score a synthetic applicant](https://15-134-32-154.sslip.io/score) · [PHP health](https://15-134-32-154.sslip.io/api/health)
+**Sydney EC2 deployment** | [Score a synthetic applicant](https://52-63-176-69.sslip.io/score) | [PHP health](https://52-63-176-69.sslip.io/api/health)
 
-Verified on 21 December 2026. Automatic stop is scheduled for 21 December 2026 at 13:17 UTC. The IP-based hostname can change ownership after shutdown. Use only synthetic inputs and disposable credentials during the active window. See [captured evidence](restart/) afterward.
+The service uses an Elastic IP and automatically managed HTTPS. The six-hour timer was disabled on 21 December 2026. Availability depends on the running instance, AWS plan and third-party DNS. Use disposable credentials and synthetic inputs only.
 
-## Restart on 21 December 2026
+## Continuous operation
+
+The [host check](stable/availability.txt) records an inactive, disabled shutdown timer, Docker enabled at boot and three running services with restart policies. The [deployment](stable/deployment.txt) retained both v1.1.0 digests. External checks cover [TLS](stable/tls.txt), [authenticated inference](stable/https.json) and [browser scoring](stable/browser.txt).
+
+## Earlier restart on 21 December 2026
 
 The [same Sydney instance](restart/aws.json) received public IPv4 15.134.32.154. The administrator SSH rule was updated to the current single /32. Both [running images](restart/deployment.txt) matched the [v1.1.0 digests](v1.1.0/digests.txt) and reported healthy. Caddy passed the HTTPS health check 33 seconds after Compose startup. See the [timer and resource measurements](restart/runtime.txt) and [inbound rules from AWS CLI](restart/inbound.png).
 
