@@ -1,9 +1,10 @@
 \documentclass[journal]{IEEEtran}
 \usepackage{graphicx,url}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Faizan Siddique},pdftitle={How Much Ranking Performance Survives Missing Credit Scores? A Reproducible Home Credit Study}}
 \begin{document}
 \title{How Much Ranking Performance Survives Missing Credit Scores? A Reproducible Home Credit Study}
-\author{Anonymous manuscript for review}
+\author{Faizan Siddique}
 \maketitle
 \begin{abstract}
 We measure how default prediction changes when an application lacks external scores or is restricted to fields available on a short form. On a stratified holdout of 61,503 applications, removing three external scores reduced XGBoost average precision from 0.2512 to 0.1840. A separate 14-field form reached 0.1752. Sigmoid calibration increased the Brier score in both full and reduced settings. A containerized research application exposes the compact models and supports verification of authenticated scoring without distributing applicant records. The results quantify the cost of restricted inputs on this split and highlight the need for separate operating-point validation.
@@ -20,6 +21,8 @@ Earlier work compares credit classifiers \cite{qiu2019credit} and studies boosti
 \section{Data and Methods}
 We used the labeled application table from the Kaggle Home Credit Default Risk competition.\footnote{\url{https://www.kaggle.com/competitions/home-credit-default-risk/data}}
 A stratified split with seed 42 assigned 246,008 applications to training and 61,503 to evaluation. The latter included 4,965 positives (8.07\%). We fitted preprocessing within training folds and used three-fold stratified cross-validation for candidate selection. The evaluation retained natural prevalence. The unlabeled competition test set supplied no outcome measurements.
+
+For classroom inspection we drew a separate stratified sample of 1,000 applications (seed 42). The public projection retains only a credit amount band and the binary outcome. It contains 81 positives. Each band and outcome combination represents at least 20 applications. This sample supports checks of prevalence and grouping only. All model comparisons use the original split described above.
 
 We compared logistic regression with gradient boosting. The reduced pipeline excludes all three external score variables. This simulated loss of inputs cannot establish performance among people with genuinely sparse histories. The web application uses separate 14- and 13-field models. Multiple fields change between the full benchmark and the web form, so only the targeted ablation isolates removal of the external scores.
 
@@ -72,7 +75,7 @@ Obtain the labeled CSV under the competition terms. Verify its SHA-256 digest, c
 9c8441c5ed1c57ac2f7fad559d784f5f
 \end{verbatim}
 }
-The repository pins scikit-learn 1.7.2 and XGBoost 3.4.1. Follow the repository data layout and training sequence. Key commands for selection and the independent container check are:
+The repository\footnote{\url{https://github.com/faizan-siddique193/home-credit-default-risk}} pins scikit-learn 1.7.2 and XGBoost 3.4.1. Follow the repository data layout and training sequence. Key commands for selection and the independent container check are:
 {\footnotesize
 \begin{verbatim}
 python -m pip install -r requirements.txt
