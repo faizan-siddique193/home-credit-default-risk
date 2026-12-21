@@ -12,6 +12,14 @@ platform that presents calibrated risk estimates and plain-language reasons.
 > enter real personal information or use its outputs for real lending decisions.
 > Repository secret handling and reporting guidance are in [SECURITY.md](SECURITY.md).
 
+### Try the live demonstration
+
+1. Open the scoring page above. Create a test account with a fictional email and a unique disposable password, then sign in.
+2. Select **Compare both modes**, choose **Load sample applicant** and press **Score applicant**.
+3. Review the two estimates (5.5% and 7.0% for this example), open **Prediction history** and sign out. The difference illustrates sensitivity to input availability. It cannot establish credit eligibility.
+
+[Desktop sign-in](docs/evidence/module-4/review/sign-in-desktop.png) · [Mobile form](docs/evidence/module-4/review/form-mobile.png) · [Prediction comparison](docs/evidence/module-4/review/results.png)
+
 ## Capstone assessment
 
 [Five-module project PDF](docs/CreditLens_Project.pdf) | [Rubric audit](docs/Capstone-Audit.md) |
@@ -35,44 +43,6 @@ flowchart LR
   Worker --> Models[Compact models]
   PHP --> Records[(Account records)]
 ```
-
-## Module 5 - Ansible and journal manuscript
-
-Use a Linux control node with Docker Compose, authorized Docker access and
-a fresh Python environment. Run from the project root on a disposable stack.
-
-```bash
-python -m pip install ansible-core==2.19.15
-ansible-galaxy collection install community.docker:4.8.1
-export IMAGE_TAG=v1.1.0
-docker compose up -d --no-build --wait
-ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml --syntax-check
-bash ansible/verify.sh
-```
-
-The [inventory](ansible/inventory.ini) covers the default project.
-The [verification script](ansible/verify.sh) discovers running replicas,
-including the proxy when given the EC2 Compose options and environment.
-It saves logs in `evidence/` and runs the [playbook](ansible/install_monitoring.yml)
-twice. Root access applies to management commands. The frontend stays non-root.
-Repeat after recreating containers because runtime installs are ephemeral.
-
-The [Linux run](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50648758674)
-verified curl on both v1.1.0 containers. The [first pass](docs/evidence/module-5/run-1.txt)
-changed only the frontend. The [second pass](docs/evidence/module-5/run-2.txt)
-reported zero changes, failures and unreachable hosts.
-
-**Manuscript** - "How Much Ranking Performance Survives Missing Credit Scores?
-A Reproducible Home Credit Study." Anonymous working draft for
-[IEEE Transactions on Computational Social Systems](https://www.ieeesmc.org/publications/transactions-on-computational-social-systems/information-for-authors/),
-using the [IEEE journal template](https://www.overleaf.com/latex/templates/ieee-journal-paper-template/jbbbdkztwxrd).
-The target is provisional. No submission or publication is claimed.
-
-[Compiled PDF](paper/Journal_Manuscript.pdf) | [LaTeX source](paper/main.tex) |
-[Bibliography](paper/references.bib) | [Overleaf import](paper/overleaf.zip)
-
-Import the ZIP into Overleaf with pdfLaTeX and `main.tex`. CI uses pdfLaTeX,
-BibTeX and two further pdfLaTeX passes. Author details and Overleaf verification remain pending.
 
 ## Repository
 
@@ -347,7 +317,7 @@ Open the live app, choose **Create account**, enter a fictional email and a
 unique test password of 12 to 72 bytes, then sign in. Score a synthetic applicant,
 open **Prediction history**, and select the prediction ID for details.
 **Sign out** revokes the server session. The static Pages export has no API.
-Build from main or pull v1.1.0 to use accounts. The earlier v1.0.0 images predate Module 3.
+Build from main or pull v1.1.1 to use accounts. The earlier v1.0.0 images predate Module 3.
 
 | PHP endpoint | Behavior |
 |---|---|
@@ -420,7 +390,7 @@ container. The records volume is mounted at /app/backend-php/storage.
 Use `docker compose down` to stop the stack while retaining records.
 
 The [publisher](.github/workflows/publish-container-images.yml) uses the
-same frontend and backend names as Compose. A release tag such as v1.1.0
+same frontend and backend names as Compose. A release tag such as v1.1.1
 produces versioned images. Stable release tags also get latest. The [v1.0.0 images](docs/evidence/module-2/github/verified-digests.txt) passed a clean pull and prediction test. To pull a published
 release, set IMAGE_PREFIX and IMAGE_TAG, authenticate to GHCR if required,
 then use `docker compose pull` and `docker compose up -d --no-build --wait`.
@@ -443,7 +413,49 @@ The [combined E2E workflow](.github/workflows/integration-e2e.yml) runs the Comp
 
 [Module 4 deployment guide](docs/Module-4-EC2.md) covers the Ubuntu host, single-IP SSH access, the HTTPS proxy, versioned images, rollback and teardown. The [Terraform tests](infra/ec2/stack.tftest.hcl) use a mock AWS provider. The integration workflow rehearses HTTPS on a disposable runner before a versioned release can produce a deployment archive.
 
-[Module 4 verification checklist](docs/evidence/module-4/README.md) separates CI results from live AWS evidence. The v1.1.0 deployment passed external TLS, account and prediction tests.
+[Module 4 verification checklist](docs/evidence/module-4/README.md) separates CI results from live AWS evidence. The [v1.1.1 release](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50755911989) runs on Ubuntu 24.04.5, t3.small, Sydney (ap-southeast-2c), with a 32 GiB encrypted gp3 disk. The Elastic IP is 52.63.176.69. Only ports 80 and 443 are public. SSH is restricted to one administrator /32.
+
+[Security group](docs/evidence/module-4/review/inbound.png) · [Container health and digests](docs/evidence/module-4/review/deployment.txt) · [TLS 1.3](docs/evidence/module-4/review/tls.txt) · [Browser results](docs/evidence/module-4/review/browser.txt)
+
+Three sequential external predictions returned 4.93% each. Median latency was 4.794 seconds (range 4.572 to 5.837), including network time. The API fixture differs from the built-in form example. The sample size is too small to estimate throughput.
+
+## Module 5 - Ansible and journal manuscript
+
+Use a Linux control node with Docker Compose, authorized Docker access and
+a fresh Python environment. Run from the project root on a disposable stack.
+
+```bash
+python -m pip install ansible-core==2.19.15
+ansible-galaxy collection install community.docker:4.8.1
+export IMAGE_TAG=v1.1.1
+docker compose up -d --no-build --wait
+ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml --syntax-check
+bash ansible/verify.sh
+```
+
+The [inventory](ansible/inventory.ini) covers the default project.
+The [verification script](ansible/verify.sh) discovers running replicas,
+including the proxy when given the EC2 Compose options and environment.
+It saves logs in `evidence/` and runs the [playbook](ansible/install_monitoring.yml)
+twice. Root access applies to management commands. The frontend stays non-root.
+Repeat after recreating containers because runtime installs are ephemeral.
+
+The [Linux run](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50648758674)
+verified curl on both v1.1.0 containers. The [first pass](docs/evidence/module-5/run-1.txt)
+changed only the frontend. The [second pass](docs/evidence/module-5/run-2.txt)
+reported zero changes, failures and unreachable hosts.
+
+**Manuscript** - "How Much Ranking Performance Survives Missing Credit Scores?
+A Reproducible Home Credit Study." Anonymous working draft for
+[IEEE Transactions on Computational Social Systems](https://www.ieeesmc.org/publications/transactions-on-computational-social-systems/information-for-authors/),
+using the [IEEE journal template](https://www.overleaf.com/latex/templates/ieee-journal-paper-template/jbbbdkztwxrd).
+The target is provisional. No submission or publication is claimed.
+
+[Compiled PDF](paper/Journal_Manuscript.pdf) | [LaTeX source](paper/main.tex) |
+[Bibliography](paper/references.bib) | [Overleaf import](paper/overleaf.zip)
+
+Import the ZIP into Overleaf with pdfLaTeX and `main.tex`. CI uses pdfLaTeX,
+BibTeX and two further pdfLaTeX passes. Author details and Overleaf verification remain pending.
 
 ## Automated quality checks
 

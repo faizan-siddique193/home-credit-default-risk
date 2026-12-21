@@ -1,0 +1,2 @@
+https://52-63-176-69.sslip.io/score 200 {'issuer': 'YE1', 'protocol': 'TLS 1.3', 'subjectName': '52-63-176-69.sslip.io', 'validFrom': 1797835069, 'validTo': 1805611068}
+https://52-63-176-69.sslip.io/api/health 200 {'issuer': 'YE1', 'protocol': 'TLS 1.3', 'subjectName': '52-63-176-69.sslip.io', 'validFrom': 1797835069, 'validTo': 1805611068}

@@ -1,0 +1,6 @@
+creditlens-ec2.tar.gz: OK
+Healthy 52641997ffd7e1dcff7cd85d19620971fb682c48 after 34 seconds from container startup
+NAME                    IMAGE                                                                                                                                  COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+creditlens-backend-1    ghcr.io/faizan-siddique193/home-credit-default-risk-backend@sha256:298398d3bf1246f42e8664390b7fa009bcf28dfb1cdc4ec16aadab412fc3c4b8    "docker-php-entrypoi…"   backend    34 seconds ago   Up 22 seconds (healthy)   80/tcp
+creditlens-frontend-1   ghcr.io/faizan-siddique193/home-credit-default-risk-frontend@sha256:f1329335e77e2a431f9fddae495b8eb67e2bd3236832dd70f89fcb914b91021a   "docker-entrypoint.s…"   frontend   23 seconds ago   Up 11 seconds (healthy)   3000/tcp
+creditlens-proxy-1      caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0                                                 "caddy run --config …"   proxy      23 seconds ago   Up 1 second               0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp

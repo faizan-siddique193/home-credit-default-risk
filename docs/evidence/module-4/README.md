@@ -4,7 +4,15 @@
 
 The service uses an Elastic IP and automatically managed HTTPS. The six-hour timer was disabled on 21 December 2026. Availability depends on the running instance, AWS plan and third-party DNS. Use disposable credentials and synthetic inputs only.
 
-## Continuous operation
+## Current release · v1.1.1
+
+[GitHub run 50755911989](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50755911989) verified both published images before packaging. The [running digests](review/deployment.txt) match [GHCR](review/verified-digests.txt). The [AWS status](review/aws.json) shows both checks passing, encrypted storage and IMDSv2 enforcement. [Inbound rules](review/inbound.png) show the redacted CLI response rendered in Chrome. [Runtime measurements](review/runtime.txt) are a single host observation.
+
+The [scoring page](review/public-ui.png) and [PHP health check](review/php-health.png) returned [HTTP 200 over TLS 1.3](review/tls.txt) with the system trust store. The capture header adds the observed URL. [Browser results](review/browser.txt) cover registration, a session reload, standard and thin-file scores, [comparison](review/results.png), history, detail and logout. The mobile check used a 375 px viewport.
+
+Three sequential external predictions returned 4.93% each. Median latency was 4.794 seconds (range 4.572 to 5.837), including network time. Each invocation of `scripts/check_https.py` used an independent synthetic account and the same [payload](../../../dataset/synthetic_request.json). Only the prediction request was timed. [First](review/score-1.json) · [Second](review/score-2.json) · [Third](review/score-3.json).
+
+## Prior v1.1.0 continuous operation
 
 The [host check](stable/availability.txt) records an inactive, disabled shutdown timer, Docker enabled at boot and three running services with restart policies. The [deployment](stable/deployment.txt) retained both v1.1.0 digests. External checks cover [TLS](stable/tls.txt), [authenticated inference](stable/https.json) and [browser scoring](stable/browser.txt).
 
