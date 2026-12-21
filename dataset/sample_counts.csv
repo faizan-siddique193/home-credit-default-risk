@@ -1,0 +1,7 @@
+credit_band,TARGET,applications
+under_300000,0,264
+under_300000,1,20
+300000_to_599999,0,276
+300000_to_599999,1,32
+600000_plus,0,379
+600000_plus,1,29

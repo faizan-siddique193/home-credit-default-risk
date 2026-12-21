@@ -2,3 +2,4 @@
 *.tf text eol=lf
 *.tftest.hcl text eol=lf
 *.pdf binary
+dataset/sample*.csv text eol=lf

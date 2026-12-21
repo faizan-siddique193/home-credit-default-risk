@@ -1,7 +1,7 @@
 # Final paper review report
 
 **Scope:** CL-083 final proofread and originality preparation.  
-**Status:** Draft-ready; venue formatting and user-authored finalization remain.
+**Status:** The named IEEE manuscript and Overleaf archive supersede the research draft.
 
 ## Completed checks
 
@@ -28,9 +28,9 @@ The repository does not provide a plagiarism scanner or student-authored final
 submission text. No originality percentage is claimed. A normal institutional
 plagiarism check and final manual source review are required.
 
-## Final venue pass
+## Original review checklist for the research draft
 
-Before submission:
+The current manuscript names Faizan Siddique. The IEEEtran source, diagram, references and compiled PDF are in this folder. Overleaf verification remains open. The following items document the original review scope.
 
 1. Insert the confirmed course/venue template.
 2. Convert Markdown tables and figures to the required Word/LaTeX style.

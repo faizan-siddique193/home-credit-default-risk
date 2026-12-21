@@ -58,4 +58,13 @@ The PHP log showed “Intentional PHP isolation probe” with one failure in eig
 
 [PHP success](50629720071.png) · [Frontend success](50629898920.png) · [PHP probe](50629784920.png) · [Frontend probe](50629899156.png)
 
-Dataset access and permission to distribute a sample remain outstanding. These runs validate the pipelines independently of that requirement.
+## Sample reproduction
+
+The [sample](../../../dataset/sample.csv) is a two-column projection of 1,000 stratified observations. The [source notes](../../../dataset/README.md) describe the six counts and the local reproduction command. Both original files passed schema, row-count, uniqueness and disjoint-ID checks. The training file matched the saved split hash.
+
+| Input | Bytes | SHA-256 |
+|---|---:|---|
+| application_train.csv | 166133370 | 52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f |
+| application_test.csv | 26567651 | a36161331d839150a67b6216d4de066f543a3b01a34061507d40e76612e0dec8 |
+
+Two extraction runs produced identical six-cell counts. The full 122-column sample stays outside version control. No independent authorization for redistribution of those original records was found.

@@ -14,7 +14,7 @@ assert len(observations) == 3 and all(o["origin"] == site and o["history_and_log
 times = [o["request_seconds"] for o in observations]
 startup = next(row for row in (evidence/"deployment.txt").read_text().splitlines() if row.startswith("Healthy ")).split()[3]
 c.setTitle("CreditLens | DevOps project evidence")
-c.setAuthor("CreditLens")
+c.setAuthor("Faizan Siddique")
 ink, teal, muted = "#12334B", "#006E69", "#405A6A"
 
 
@@ -42,7 +42,7 @@ def start(n, title):
         c.showPage()
     c.setFillColor(teal)
     c.rect(0, 832, 595, 10, fill=1, stroke=0)
-    line(48, "CREDITLENS    /    DEVOPS CAPSTONE", 11, font="Helvetica-Bold", color=teal)
+    line(48, "CREDITLENS    /    FAIZAN SIDDIQUE", 11, font="Helvetica-Bold", color=teal)
     line(48, f"MODULE 0{n}    /    05", 10, 461, "Helvetica-Bold", teal)
     line(91, title, 23, font="Helvetica-Bold")
     c.setStrokeColor("#C4D9DC")
@@ -67,10 +67,11 @@ def shot(y, height, file, label):
 start(1, "Research and independent CI")
 link(118, root, "")
 para(150, "We extend Yang et al. (2025) with a fixed split, calibration checks and a missing-score test. On 61,503 held-out applications, dropping three scores cut average precision from 0.2512 to 0.1840. The short form reached 0.1752.")
-para(219, "A 122-column dictionary, aggregate counts and sampling code are public. An authorized sample of applicant rows or an approved alternative is still required.")
+para(219, "The 166 MB source matched the saved SHA-256. The 1,000-row teaching sample contains six repeated credit-band and outcome combinations, including 81 positive labels. Raw records remain private.")
 shot(278, 169, "module-1/50629720071.png", "01   PHP syntax, Composer and PHPUnit. GitHub Actions run 50629720071.")
 shot(481, 169, "module-1/50629898920.png", "02   Next.js lint, type check, unit tests and build. GitHub Actions run 50629898920.")
-para(700, "Deliberate single-tier failures triggered only the corresponding workflow. Both test changes were reverted. The linked run history includes each failure and recovery.")
+para(692, "Each intentional failure triggered only its own workflow. Both test changes were reverted.")
+link(722, "Download the reduced teaching sample", "/blob/main/dataset/sample.csv")
 link(744, "Inspect isolation logs and branch history", "/tree/main/docs/evidence/module-1")
 link(766, "Read the baseline study", "https://arxiv.org/abs/2505.20815")
 
@@ -126,8 +127,8 @@ para(407, "The second run had no failures or unreachable hosts. Container IDs ma
 link(465, "Inspect the original terminal output", "/tree/main/docs/evidence/module-5/proxy")
 link(493, "Inspect the three-container workflow", "/actions/runs/50666528743")
 line(531, "Journal manuscript", 16, font="Helvetica-Bold")
-para(570, "The draft examines external score removal, calibration, threshold sensitivity and subgroup differences. It includes the architecture and reproduction commands. The provisional venue is IEEE Transactions on Computational Social Systems. The paper includes EC2 measurements. Author details and Overleaf verification remain pending.")
+para(570, "Faizan Siddique examines external score removal, calibration, threshold sensitivity and subgroup differences. It includes the architecture and reproduction commands. The target venue is IEEE Transactions on Computational Social Systems. The paper includes EC2 measurements. The named PDF was compiled in CI. Hosted Overleaf verification remains pending.")
 link(683, "Read the compiled manuscript", "/blob/main/paper/Journal_Manuscript.pdf")
-link(717, "Inspect the LaTeX build", "/actions/runs/50758081429")
+link(717, "Inspect the LaTeX build", "/actions/runs/50759990224")
 link(751, "Open the full audit", "/blob/main/docs/Capstone-Audit.md")
 c.save()

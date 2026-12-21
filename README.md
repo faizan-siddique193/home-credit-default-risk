@@ -69,6 +69,13 @@ their separate holdout audit found low default recall across demographic groups.
 
 ## Data
 
+[1,000-row teaching sample](dataset/sample.csv) | [Band counts](dataset/sample_counts.csv) | [Source and reproduction](dataset/README.md)
+
+The original training CSV is 166 MB. The public sample preserves credit bands and the
+919 negative and 81 positive labels as repeated grouped values. It contains no
+identifiers or raw applicant records. Full-model training uses the original data.
+
+
 Place only `application_train.csv` and `application_test.csv` from the Home
 Credit Default Risk competition under `data/`; the `data/` directory is
 excluded from Git. Supplementary tables are out of scope.
@@ -445,17 +452,17 @@ verified curl on both v1.1.0 containers. The [first pass](docs/evidence/module-5
 changed only the frontend. The [second pass](docs/evidence/module-5/run-2.txt)
 reported zero changes, failures and unreachable hosts.
 
-**Manuscript** - "How Much Ranking Performance Survives Missing Credit Scores?
-A Reproducible Home Credit Study." Anonymous working draft for
+**Faizan Siddique.** "How Much Ranking Performance Survives Missing Credit Scores?
+A Reproducible Home Credit Study." Prepared for
 [IEEE Transactions on Computational Social Systems](https://www.ieeesmc.org/publications/transactions-on-computational-social-systems/information-for-authors/),
 using the [IEEE journal template](https://www.overleaf.com/latex/templates/ieee-journal-paper-template/jbbbdkztwxrd).
-The target is provisional. No submission or publication is claimed.
+This is a course manuscript. No submission or publication is claimed.
 
 [Compiled PDF](paper/Journal_Manuscript.pdf) | [LaTeX source](paper/main.tex) |
-[Bibliography](paper/references.bib) | [Overleaf import](paper/overleaf.zip)
+[Bibliography](paper/references.bib) | [Open in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fraw.githubusercontent.com%2Ffaizan-siddique193%2Fhome-credit-default-risk%2Fmain%2Fpaper%2Foverleaf.zip) | [Download ZIP](paper/overleaf.zip)
 
 Import the ZIP into Overleaf with pdfLaTeX and `main.tex`. CI uses pdfLaTeX,
-BibTeX and two further pdfLaTeX passes. Author details and Overleaf verification remain pending.
+BibTeX and two further pdfLaTeX passes. [Verified CI build](https://github.com/faizan-siddique193/home-credit-default-risk/actions/runs/50759990224). The hosted Overleaf build is unconfirmed.
 
 ## Automated quality checks
 
