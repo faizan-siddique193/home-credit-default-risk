@@ -1,8 +1,8 @@
 # CreditLens
 
-**Temporary Sydney EC2 demo** · [Score a synthetic applicant](https://3-25-229-129.sslip.io/score) · [PHP health](https://3-25-229-129.sslip.io/api/health)
+**Temporary Sydney EC2 demo** · [Score a synthetic applicant](https://15-134-32-154.sslip.io/score) · [PHP health](https://15-134-32-154.sslip.io/api/health)
 
-Verified on 20 December 2026. Automatic stop is scheduled for 21 December 2026 at 02:32 UTC. The IP-based hostname can change ownership after shutdown. Use only synthetic inputs and disposable credentials during the active window. See [captured evidence](docs/evidence/module-4/README.md) afterward.
+Verified on 21 December 2026. Automatic stop is scheduled for 21 December 2026 at 13:17 UTC. The IP-based hostname can change ownership after shutdown. Use only synthetic inputs and disposable credentials during the active window. See [captured evidence](docs/evidence/module-4/README.md) afterward.
 
 CreditLens is a research and demonstration project for Home Credit default-risk
 prediction. It combines a reproducible machine-learning pipeline with a web

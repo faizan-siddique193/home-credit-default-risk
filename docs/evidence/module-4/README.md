@@ -1,16 +1,26 @@
 # Module 4 | Sydney deployment
 
-**Temporary Sydney EC2 demo** · [Score a synthetic applicant](https://3-25-229-129.sslip.io/score) · [PHP health](https://3-25-229-129.sslip.io/api/health)
+**Temporary Sydney EC2 demo** · [Score a synthetic applicant](https://15-134-32-154.sslip.io/score) · [PHP health](https://15-134-32-154.sslip.io/api/health)
 
-Verified on 20 December 2026. Automatic stop is scheduled for 21 December 2026 at 02:32 UTC. The IP-based hostname can change ownership after shutdown. Use only synthetic inputs and disposable credentials during the active window. See [captured evidence](live/) afterward.
+Verified on 21 December 2026. Automatic stop is scheduled for 21 December 2026 at 13:17 UTC. The IP-based hostname can change ownership after shutdown. Use only synthetic inputs and disposable credentials during the active window. See [captured evidence](restart/) afterward.
 
-## Verified infrastructure
+## Restart on 21 December 2026
+
+The [same Sydney instance](restart/aws.json) received public IPv4 15.134.32.154. The administrator SSH rule was updated to the current single /32. Both [running images](restart/deployment.txt) matched the [v1.1.0 digests](v1.1.0/digests.txt) and reported healthy. Caddy passed the HTTPS health check 33 seconds after Compose startup. See the [timer and resource measurements](restart/runtime.txt) and [inbound rules from AWS CLI](restart/inbound.png).
+
+The external browser verified [TLS 1.3 and HTTP 200](restart/tls.txt) on the [scoring page](restart/public-ui.png) and [PHP endpoint](restart/php-health.png). The screenshot header shows the observed URL. See the [API test](restart/https.json), [browser log](restart/browser.txt), [comparison](restart/applicant-comparison.png) and [history](restart/history.png).
+
+## Original deployment on 20 December 2026
+
+The following captures document the first session. Its public address has been released.
+
+### Verified infrastructure
 
 - [AWS CLI results](live/aws.json) show a running t3.small in ap-southeast-2c, both EC2 checks passing, IMDSv2 required and an encrypted 32 GiB gp3 disk. Terraform reported no drift after deployment.
 - [Security group screenshot](live/inbound.png) shows the redacted AWS CLI inbound rules rendered in Chrome. TCP 22 accepts one administrator /32. Only TCP 80 and 443 are public. [Compose output](live/deployment.txt) confirms that Caddy alone publishes ports.
 - [Host measurements](live/runtime.txt) capture Ubuntu 24.04.5, Docker 29.10.2, Compose 5.8.1, CPU, memory, disk, the timer and both deployed digests. Host memory use was 587 MiB at one observation. The six-hour timer restarts on boot. Stopped storage persists. See [teardown instructions](../../Module-4-EC2.md).
 
-## External verification
+### External verification
 
 Chrome returned [HTTP 200 over TLS 1.3](live/tls.txt) for the [scoring interface](live/public-ui.png) and [PHP health endpoint](live/php-health.png). The test adds the observed browser URL above each capture. No certificate bypass or private CA was used.
 
@@ -40,4 +50,4 @@ The [HTTPS test](v1.1.0/https.json) used Caddy's local CA on the runner. It veri
 
 ## Operations after assessment
 
-No reboot, rollback or teardown was performed during the demo. Preserve any required data and retire the stack when the assessment is complete.
+The first timed stop and subsequent start preserved the stack. No rollback or teardown was performed. Preserve any required data and retire the stack when the assessment is complete.

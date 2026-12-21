@@ -1,0 +1,2 @@
+https://15-134-32-154.sslip.io/score 200 {'issuer': 'YE2', 'protocol': 'TLS 1.3', 'subjectName': '15-134-32-154.sslip.io', 'validFrom': 1797834115, 'validTo': 1805610114}
+https://15-134-32-154.sslip.io/api/health 200 {'issuer': 'YE2', 'protocol': 'TLS 1.3', 'subjectName': '15-134-32-154.sslip.io', 'validFrom': 1797834115, 'validTo': 1805610114}

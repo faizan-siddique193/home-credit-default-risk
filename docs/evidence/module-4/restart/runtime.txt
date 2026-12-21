@@ -1,0 +1,23 @@
+Mon Dec 21 07:20:38 UTC 2026
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+status: done
+Docker version 29.10.2, build 57d3ebd
+Docker Compose version v5.8.1
+creditlens-proxy-1 caddy:2-alpine Up 18 seconds
+creditlens-backend-1 081ae9fcdc37 Up 28 seconds (healthy)
+creditlens-frontend-1 55de6c715db6 Up 2 minutes (healthy)
+creditlens-proxy-1 CPU=0.18% memory=14.19MiB / 1.861GiB
+creditlens-backend-1 CPU=7.57% memory=15.96MiB / 1.861GiB
+creditlens-frontend-1 CPU=0.37% memory=102.1MiB / 1.861GiB
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        30G  5.6G   25G  19% /
+               total        used        free      shared  buff/cache   available
+Mem:            1905         547         883           5         644        1358
+Swap:              0           0           0
+NEXT                            LEFT LAST PASSED UNIT                  ACTIVATES
+Mon 2026-12-21 13:17:48 UTC 5h 57min -         - creditlens-stop.timer creditlens-stop.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+ghcr.io/faizan-siddique193/home-credit-default-risk-backend@sha256:081ae9fcdc37a55f3e3049bba4cb03c4ee36cb33ab5ddcef8d6d50a719be92e1
+ghcr.io/faizan-siddique193/home-credit-default-risk-frontend@sha256:55de6c715db66a2451c22f673f6a71a60dc2035fce501c273df0de15d5369347
