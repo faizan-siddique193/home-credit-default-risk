@@ -15,6 +15,17 @@ def main():
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
         page = browser.new_page(viewport={"width": 1440, "height": 960})
         page.goto(base + "/score")
+        if os.getenv("CHECK_RESPONSIVE_UI") == "1":
+            expect(page.get_by_label("Email address")).to_be_visible()
+            page.screenshot(path=output / "sign-in-desktop.png")
+            page.set_viewport_size({"width": 375, "height": 812})
+            password_box = page.get_by_label("Password", exact=True)
+            page.get_by_role("button", name="Show", exact=True).click()
+            expect(password_box).to_have_attribute("type", "text")
+            page.get_by_role("button", name="Hide", exact=True).click()
+            expect(password_box).to_have_attribute("type", "password")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.screenshot(path=output / "sign-in-mobile.png", full_page=True)
         email = secrets.token_hex(8) + "@example.invalid"
         password = secrets.token_urlsafe(24)
         page.get_by_role("button", name="Create account", exact=True).click()
@@ -28,6 +39,11 @@ def main():
         page.reload()
         submit = page.get_by_role("button", name="Score applicant", exact=True)
         expect(submit).to_be_visible()
+        if os.getenv("CHECK_RESPONSIVE_UI") == "1":
+            expect(page.get_by_role("button", name="Load sample applicant")).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.screenshot(path=output / "form-mobile.png")
+            page.set_viewport_size({"width": 1440, "height": 960})
         submit.click()
         expect(page.get_by_text("highlighted fields.", exact=False)).to_be_visible()
         page.get_by_role("button", name="Load sample applicant").click()
@@ -41,6 +57,8 @@ def main():
         submit.click()
         expect(page.locator(".probability-value")).to_have_count(2)
         print("Synthetic comparison:", page.locator(".probability-value").all_text_contents())
+        if os.getenv("CHECK_RESPONSIVE_UI") == "1":
+            expect(page.get_by_role("region", name="Scoring results")).to_be_focused()
         page.screenshot(path=output / "applicant-comparison.png", full_page=True)
         page.route("**/predict/compare", lambda route: route.abort())
         submit.click()

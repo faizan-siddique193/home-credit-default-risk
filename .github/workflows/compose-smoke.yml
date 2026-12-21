@@ -47,6 +47,7 @@ jobs:
         shell: bash
       - name: Register, sign in, score, inspect history and sign out
         env:
+          CHECK_RESPONSIVE_UI: "1"
           EVIDENCE_DIR: evidence
           CHROME_BIN: /usr/bin/google-chrome
         run: |

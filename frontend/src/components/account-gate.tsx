@@ -6,6 +6,7 @@ import { ApiError, apiRequest } from "@/lib/api-client";
 type Session = { email: string; expires: number };
 
 function SignIn() {
+  const [visible, setVisible] = useState(false);
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -27,9 +28,10 @@ function SignIn() {
         window.location.reload();
         return;
       }
+      setVisible(false);
       setRegister(false);
       setNotice("Account created. Sign in with your new password.");
-      const password = form.querySelector("input[type=password]") as HTMLInputElement;
+      const password = form.querySelector("input[name=password]") as HTMLInputElement;
       password.value = "";
       password.focus();
     } catch (err) {
@@ -45,13 +47,35 @@ function SignIn() {
 
   return (
     <main className="account-screen">
-      <form className="account-card" onSubmit={submit}>
+      <div className="access-layout">
+      <section className="access-intro" aria-label="About CreditLens">
         <div className="account-brand"><span className="brand-mark">CL</span> CreditLens</div>
+        <div>
+          <p className="access-kicker">HOME CREDIT RESEARCH</p>
+          <h2>What changes when a credit score is missing?</h2>
+          <p>Try a fictional applicant, compare two models and explore what shaped each prediction.</p>
+        </div>
+        <figure>
+          <figcaption>Sample default probabilities</figcaption>
+          <div>Standard <strong>5.5%</strong></div>
+          <meter min="0" max="10" value="5.5" aria-label="Standard example, 5.5 percent" />
+          <div>Thin-file <strong>7.0%</strong></div>
+          <meter min="0" max="10" value="7" aria-label="Thin-file example, 7 percent" />
+          <small>0–10% scale · Synthetic example only</small>
+        </figure>
+      </section>
+      <form className="account-card" onSubmit={submit}>
         <h1>{register ? "Create an account" : "Sign in to CreditLens"}</h1>
-        <p>Use a fictional email and a unique test password. Your scores and history stay in your account.</p>
+        <p>{register ? "Use a fictional email and a unique test password. Never enter real applicant data." : "Access your saved predictions or create a test account to explore the sample."}</p>
         <label>Email address<input required type="email" name="email" autoComplete="username" placeholder="analyst@example.test" /></label>
-        <label>Password<input required type="password" name="password" minLength={12} maxLength={72}
-          autoComplete={register ? "new-password" : "current-password"} /></label>
+        <div className="password-control">
+          <label htmlFor="login-password">Password</label>
+          <button type="button" aria-controls="login-password" onClick={() => setVisible(!visible)}>
+            {visible ? "Hide" : "Show"}
+          </button>
+          <input id="login-password" required type={visible ? "text" : "password"} name="password" minLength={12} maxLength={72}
+          autoComplete={register ? "new-password" : "current-password"} />
+        </div>
         {register && <p>Use at least 12 characters and no more than 72 bytes.</p>}
         {notice && <p role="status">{notice}</p>}
         {error && <p role="alert">{error}</p>}
@@ -59,10 +83,11 @@ function SignIn() {
           {busy ? "Please waitâ€¦" : register ? "Register" : "Sign in"}
         </button>
         <button type="button" className="button button-secondary" disabled={busy}
-          onClick={() => { setRegister(!register); setError(""); setNotice(""); }}>
+          onClick={() => { setVisible(false); setRegister(!register); setError(""); setNotice(""); }}>
           {register ? "Back to sign in" : "Create account"}
         </button>
       </form>
+      </div>
     </main>
   );
 }

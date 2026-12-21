@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   applicantFieldGroups,
   emptyApplicantForm,
@@ -31,6 +31,14 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
   const inputRefs = useRef<
     Partial<Record<ApplicantFieldName, HTMLInputElement | HTMLSelectElement>>
   >({});
+
+  const feedback = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result || scoreError) {
+      feedback.current?.focus({ preventScroll: true });
+      feedback.current?.scrollIntoView({ block: "start" });
+    }
+  }, [result, scoreError]);
 
   function updateField(
     name: ApplicantFieldName,
@@ -142,7 +150,7 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
       <div className="form-field" key={field.name}>
         <label htmlFor={field.name}>
           <span>{field.label}</span>
-          <span className="field-source">{field.name}</span>
+
           {field.required && <span className="required-label">Required</span>}
         </label>
         {field.type === "select" ? (
@@ -203,16 +211,12 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
       <header className="page-heading">
         <p className="eyebrow">APPLICANT SCORING</p>
         <h1>{compare ? "Compare scoring modes" : "Score an applicant"}</h1>
-        <p>
-          Enter sample or synthetic data only. Do not enter real personal
-          information.
-        </p>
-        <p className="integration-note">
-          Research-only 14-field candidate. Its holdout ROC-AUC and average
-          precision (0.691 and 0.175) were below the full-input model (0.759
-          and 0.251), and the compact audit found low default recall at the 50% threshold.
-          Do not use its output for real lending decisions.
-        </p>
+        <p>Use synthetic data only. These estimates are for research and cannot determine credit eligibility.</p>
+        <details className="model-note">
+          <summary>How accurate is the short form?</summary>
+          <p>The standard form achieved 0.691 ROC-AUC and 0.175 average precision.
+            The full model reached 0.759 and 0.251. Both form models missed many defaults at the 50% threshold.</p>
+        </details>
       </header>
 
       <div className="score-layout">
@@ -227,14 +231,17 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
             )}
 
             {scoreError && (
-              <div className="form-error-summary" role="alert">
+              <div ref={feedback} tabIndex={-1} className="form-error-summary" role="alert">
                 {scoreError}
               </div>
             )}
 
             <fieldset disabled={isScoring}>
-              <legend>Scoring mode</legend>
-              <select aria-label="Scoring mode" value={mode} onChange={(event) => {
+              <legend className="sr-only">Scoring options</legend>
+              <div className="score-toolbar">
+              <label htmlFor="mode-choice">Scoring mode</label>
+              <button type="button" className="button button-secondary" onClick={loadSample}>Load sample applicant</button>
+              <select id="mode-choice" aria-label="Scoring mode" value={mode} onChange={(event) => {
                 setMode(event.target.value as typeof mode);
                 setErrors({});
                 setResult(null);
@@ -245,6 +252,8 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
                 <option value="thin_file">Thin-file (ignores external score)</option>
                 <option value="compare">Compare both modes</option>
               </select>
+              </div>
+              {notice && <div className="form-notice" role="status">{notice}</div>}
             {applicantFieldGroups.map((group) => (
               <fieldset className="field-group" key={group.title}>
                 <legend>{group.title}</legend>
@@ -268,28 +277,17 @@ export function ApplicantScoring({ compare = false }: { compare?: boolean }) {
               >
                 Reset
               </button>
-              <button
-                className="button button-tertiary"
-                onClick={loadSample}
-                type="button"
-              >
-                Load sample applicant
-              </button>
+
             </div>
 
             </fieldset>
-            {notice && (
-              <div className="form-notice" role="status">
-                {notice}
-              </div>
-            )}
           </form>
           <p className="form-footnote">
             Age and gender are optional sensitive attributes. They are included
             to support the project&apos;s documented fairness-aware research.
           </p>
         </div>
-        <div className={comparison ? "comparison-results" : undefined}>
+        <div className={comparison ? "comparison-results" : "single-result"} ref={result ? feedback : undefined} role="region" aria-label="Scoring results" tabIndex={-1}>
           <ScoreResultPanel result={result} />
           {comparison && result && <>
             <p className="comparison-difference">Thin-file minus standard: {((comparison.default_probability - result.default_probability) * 100).toFixed(2)} percentage points.</p>
