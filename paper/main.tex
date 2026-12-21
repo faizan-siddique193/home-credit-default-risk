@@ -1,5 +1,6 @@
 \documentclass[journal]{IEEEtran}
 \usepackage{graphicx,url}
+\usepackage[hidelinks]{hyperref}
 \begin{document}
 \title{How Much Ranking Performance Survives Missing Credit Scores? A Reproducible Home Credit Study}
 \author{Anonymous manuscript for review}
@@ -50,16 +51,18 @@ Sigmoid calibration increased full-model Brier error from 0.06755 to 0.06822 and
 \begin{figure}[!t]
 \centering
 \input{architecture.tex}
-\caption{Request path in the HTTPS rehearsal. The PHP service owns session checks and persistent records.}
+\caption{Public request path through Caddy on EC2. The PHP service owns session checks and persistent records.}
 \label{arch}
 \end{figure}
 Figure~\ref{arch} traces a scoring request. Docker Compose separates the Next.js interface from the PHP 8.4 service. PHP authenticates users, invokes a Python 3.12 inference worker and scopes history to the signed-in account. A named volume retains records across container replacements. Independent GitHub Actions jobs test frontend and backend changes. A combined gate exercises registration, login, synthetic scoring, protected history and logout before release. The release workflow verifies both image revisions and records their digests.
 
 \subsection{Runtime configuration}
-An Ubuntu Actions runner pulled the two v1.1.0 images. Ansible Core 2.19.15 with community.docker 4.8.1 executed guarded shell commands through Docker. The backend already provided curl 7.88.1. Alpine installed curl 8.24.0 in the frontend. On repetition both containers reported three successful tasks, zero changes and zero failures. The frontend retained its non-root application user. Runtime additions disappear on container replacement.
+An Ubuntu Actions runner pulled the two v1.1.0 images. Ansible Core 2.19.15 with community.docker 4.8.1 executed guarded shell commands through Docker. The backend already provided curl 7.88.1. Alpine installed curl 8.24.0 in the frontend. A further pass included the Caddy proxy. All three reported zero changes and zero failures on repetition. The frontend retained its non-root application user. Runtime additions disappear on container replacement.
 
 \subsection{Deployment measurements}
-On 20 December 2026 we deployed both release digests on a Sydney EC2 t3.small running Ubuntu 24.04 with 32 GiB of encrypted gp3 storage. The stack passed its HTTPS health check 36 seconds after container startup, excluding image pulls. An external browser verified TLS 1.3. One synthetic prediction returned 0.04930 in 6.026 seconds ($n=1$). A separate browser test verified both variants and protected history. A point sample showed 587 MiB of host memory in use. These observations cannot establish throughput or typical latency.
+We deployed release v1.1.1 in Sydney on an EC2 t3.small running Ubuntu 24.04.5 with 32 GiB of encrypted gp3 storage. An Elastic IP anchors the public URL.\footnote{Synthetic demonstration: \url{https://52-63-176-69.sslip.io/score}. Health endpoint: \url{https://52-63-176-69.sslip.io/api/health}.} Caddy terminates TLS and redirects HTTP. Only ports 80 and 443 accept public traffic. SSH permits a single administrator address. Docker starts at boot with automatic container restarts. We disabled the initial six-hour shutdown timer. Continued availability depends on DNS and AWS plan coverage.
+
+On 21 December 2026 an external browser verified TLS 1.3, authentication, model comparison, protected history and logout. The deployment passed its HTTPS health check 34 seconds after Compose startup, excluding image downloads. Three sequential standard requests with the same synthetic payload each returned a default probability of 0.04930. Median latency was 4.794 seconds (range 4.572--5.837), including network time. A point observation showed 664 MiB of host memory in use. These measurements cannot establish throughput or sustained availability. The form's separate built-in example returned 5.5\% and 7.0\% under the two modes.
 
 \subsection{Reproduction}
 Obtain the labeled CSV under the competition terms. Verify its SHA-256 digest, concatenating the two lines below:
@@ -75,12 +78,12 @@ The repository pins scikit-learn 1.7.2 and XGBoost 3.4.1. Follow the repository 
 python -m pip install -r requirements.txt
 python -m src.ml.splits
 python -m src.ml.model_selection
-export IMAGE_TAG=v1.1.0
+export IMAGE_TAG=v1.1.1
 docker compose up -d --no-build --wait
 bash ansible/verify.sh
 \end{verbatim}
 }
-The last step requires a Linux Docker control node with the Ansible dependencies above. Release digests and run logs are archived under \texttt{docs/evidence}.
+To test the published artifacts, set the release tag before pulling and use a clean Docker host. The last step requires a Linux Docker control node with the Ansible dependencies above. Release digests and run logs are archived under \texttt{docs/evidence}.
 
 \section{Limitations and Responsible Use}
 The standard model's maximum between-group recall differences were 2.57 percentage points by gender and 7.80 points by age band at 0.5. Low recall restricts interpretation of these descriptive gaps. A single split cannot establish stability across populations, time or lending policies. External validation should estimate uncertainty within each group and evaluate the consequences of false positives as well as missed defaults. The demonstration uses synthetic inputs. Scores and feature attributions should never determine credit eligibility.
