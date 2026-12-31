@@ -1,32 +1,40 @@
 \documentclass[journal]{IEEEtran}
+\usepackage{iftex}
+\ifXeTeX
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Courier New}
+\fi
 \usepackage{graphicx,url}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Faizan Siddique},pdftitle={How Much Ranking Performance Survives Missing Credit Scores? A Reproducible Home Credit Study}}
+\AddToHook{env/thebibliography/begin}{\renewcommand{\baselinestretch}{2}\selectfont}
 \begin{document}
 \title{How Much Ranking Performance Survives Missing Credit Scores? A Reproducible Home Credit Study}
 \author{Faizan Siddique}
 \maketitle
 \begin{abstract}
-We measure how default prediction changes when an application lacks external scores or is restricted to fields available on a short form. On a stratified holdout of 61,503 applications, removing three external scores reduced XGBoost average precision from 0.2512 to 0.1840. A separate 14-field form reached 0.1752. Sigmoid calibration increased the Brier score in both full and reduced settings. A containerized research application exposes the compact models and supports verification of authenticated scoring without distributing applicant records. The results quantify the cost of restricted inputs on this split and highlight the need for separate operating-point validation.
+Credit scoring benchmarks often include external risk scores that applicants cannot enter on a short web form. We measured how much predictive information a model loses when those scores are unavailable. We split 307,511 labeled Home Credit applications into training and evaluation sets, preserving the observed class proportions. Among the 61,503 evaluation cases, 8.07\% had payment difficulties. With all benchmark inputs, gradient boosting achieved average precision of 0.2512, compared with 0.2355 for logistic regression. Retraining the boosted model without three external scores reduced average precision to 0.1840. This decrease was more than four times the observed gain from changing classifiers. A separate model trained on 14 form fields achieved 0.1752. Sigmoid calibration increased mean squared probability error in both benchmark settings. At a probability threshold of 0.5, the full boosted model identified only 90 of 4,965 positive cases. These findings distinguish the value of collecting additional inputs from the choice of classifier and show why ranking performance alone cannot justify a lending threshold. The comparison concerns simulated feature removal on one split. Its relevance to applicants with limited credit histories requires independent evaluation.
 \end{abstract}
 \begin{IEEEkeywords}
-Credit scoring, class imbalance, calibration, reproducibility.
+Calibration, class imbalance, credit scoring, reproducibility.
 \end{IEEEkeywords}
 
 \section{Introduction}
-A short application form can change the statistical problem a credit model solves. A benchmark may assume access to credit bureau scores that a user cannot supply. We ask how much ranking performance survives when these inputs are removed, and whether probability calibration improves the resulting estimates.
+A short application form can change the statistical problem a credit model solves. A benchmark may assume access to external scores that a user cannot supply. We ask how much ranking performance survives when these inputs are removed, and whether probability calibration improves the resulting estimates.
 
 Earlier work compares credit classifiers \cite{qiu2019credit} and studies boosting on balanced Home Credit data \cite{mahmudi2022evaluation}. We revisit the ensemble and explanation approach of Yang et al.~\cite{yang2025interpretable} at the observed class prevalence. The available protocol leaves the split, threshold and several training parameters uncertain. Our reconstruction therefore provides a reference under explicit assumptions. We examine calibration, error costs and explanation stability alongside feature availability.
 
 \section{Data and Methods}
 We used the labeled application table from the Kaggle Home Credit Default Risk competition.\footnote{\url{https://www.kaggle.com/competitions/home-credit-default-risk/data}}
-A stratified split with seed 42 assigned 246,008 applications to training and 61,503 to evaluation. The latter included 4,965 positives (8.07\%). We fitted preprocessing within training folds and used three-fold stratified cross-validation for candidate selection. The evaluation retained natural prevalence. The unlabeled competition test set supplied no outcome measurements.
+A stratified split with seed 42 assigned 246,008 applications to training and 61,503 to evaluation. The latter included 4,965 positives (8.07\%). We fitted preprocessing within training folds and used three-fold stratified cross-validation for candidate selection. For numeric inputs we imputed medians, added missingness indicators and standardized values. For categorical inputs we imputed the most frequent category and applied one-hot encoding. We treated payment difficulty (target 1) as the positive outcome. The evaluation retained natural prevalence. The unlabeled competition test set supplied no outcome measurements.
 
 For classroom inspection we drew a separate stratified sample of 1,000 applications (seed 42). The public projection retains only a credit amount band and the binary outcome. It contains 81 positives. Each band and outcome combination represents at least 20 applications. This sample supports checks of prevalence and grouping only. All model comparisons use the original split described above.
 
 We compared logistic regression with gradient boosting. The reduced pipeline excludes all three external score variables. This simulated loss of inputs cannot establish performance among people with genuinely sparse histories. The web application uses separate 14- and 13-field models. Multiple fields change between the full benchmark and the web form, so only the targeted ablation isolates removal of the external scores.
 
-We measured ranking with ROC area and average precision (AP), which summarizes precision over recall increments. We assessed probability quality using mean squared probability error (Brier score) and ten-bin expected calibration error (ECE). The illustrative threshold of 0.5 permits a common comparison across fits.
+We measured ranking with ROC area and average precision (AP), which summarizes precision over recall increments. We assessed probability quality using mean squared probability error (Brier score) and expected calibration error (ECE), the count-weighted mean absolute gap between predicted and observed rates across ten equal-width probability bins. The illustrative threshold of 0.5 permits a common comparison across fits.
 
 \section{Results}
 \begin{table}[!t]
@@ -42,13 +50,16 @@ Standard form (14 inputs) & 0.6910 & 0.1752\\
 Reduced form (13 inputs) & 0.6765 & 0.1625\\\hline
 \end{tabular}
 \end{table}
-Table~\ref{rank} shows an AP gain of 0.0157 for full XGBoost over logistic regression. Removing external scores cost 0.0672 AP, more than four times that gain. The compact standard form retained about 70\% of full-model AP. This ratio describes the two fitted pipelines on one dataset.
+Table~\ref{rank} shows an AP gain of 0.0157 for full XGBoost~\cite{chen2016} over logistic regression. Removing external scores cost 0.0672 AP, more than four times that gain. The compact standard form retained about 70\% of full-model AP. This ratio describes the two fitted pipelines on one dataset.
+
+\subsection{Uncertainty in classifier comparisons}
+A separate training-only comparison used two repetitions of three-fold stratified cross-validation. We paired models on the same six folds and used the Nadeau--Bengio correction for overlapping training sets~\cite{nadeau}. XGBoost exceeded logistic regression by a mean of 0.0142 AP (approximate 95\% interval 0.0130 to 0.0153). Its advantage over CatBoost was only 0.0010 (interval $-0.0006$ to 0.0026). The latter interval includes zero. These pointwise intervals concern classifier choice with full inputs and cannot establish uncertainty for the removal of external scores.
 
 \subsection{Threshold sensitivity}
-A depth-four reconstruction classified every holdout case as negative at 0.5. Its 91.93\% accuracy equaled the majority baseline. The depth-five benchmark identified 90 positives and generated 42 false alarms. Its recall was only 1.81\%. For the calibrated standard model, lowering the threshold from 0.50 to 0.13 raised recall from 5.58\% to 36.96\% and reduced precision from 48.77\% to 26.73\%. The latter threshold arose from an exploratory sweep assigning a missed default five times the cost of a false alarm. Choosing a threshold on these observations requires fresh validation before any operational use.
+A depth-four reconstruction classified every holdout case as negative at 0.5. Its 91.93\% accuracy equaled the majority baseline. The depth-five benchmark identified 90 positives and generated 42 false alarms. Its recall was only 1.81\%. Without the three scores, only two positives crossed the same threshold and seven negative cases triggered false alarms. Thus both models achieved roughly 92\% accuracy despite a difference of 88 detected cases. For the calibrated standard model, lowering the threshold from 0.50 to 0.13 raised recall from 5.58\% to 36.96\% and reduced precision from 48.77\% to 26.73\%. The latter threshold arose from an exploratory sweep assigning a missed default five times the cost of a false alarm. Choosing a threshold on these observations requires fresh validation before any operational use.
 
 \subsection{Calibration and explanation stability}
-Sigmoid calibration increased full-model Brier error from 0.06755 to 0.06822 and ECE from 0.00243 to 0.00947. Reduced-model Brier error rose from 0.07059 to 0.07105. These measurements give no evidence of improved probability quality on this split. Across nine training-only fits, global SHAP feature rankings had mean pairwise Spearman correlation 0.901 and minimum 0.870. Individual explanations may still vary even when aggregate rankings agree.
+Sigmoid calibration increased full-model Brier error from 0.06755 to 0.06822 and ECE from 0.00243 to 0.00947. Reduced-model Brier error rose from 0.07059 to 0.07105. These measurements give no evidence of improved probability quality on this split. Across nine training-only fits, global rankings from SHapley Additive exPlanations (SHAP)~\cite{lundberg2017} had mean pairwise Spearman correlation 0.901 and minimum 0.870. Individual explanations may still vary even when aggregate rankings agree.
 
 \section{System Architecture, DevOps Pipeline \& Reproducibility}
 \begin{figure}[!t]
@@ -63,7 +74,7 @@ Figure~\ref{arch} traces a scoring request. Docker Compose separates the Next.js
 An Ubuntu Actions runner pulled the two v1.1.0 images. Ansible Core 2.19.15 with community.docker 4.8.1 executed guarded shell commands through Docker. The backend already provided curl 7.88.1. Alpine installed curl 8.24.0 in the frontend. A further pass included the Caddy proxy. All three reported zero changes and zero failures on repetition. The frontend retained its non-root application user. Runtime additions disappear on container replacement.
 
 \subsection{Deployment measurements}
-We deployed release v1.1.1 in Sydney on an EC2 t3.small running Ubuntu 24.04.5 with 32 GiB of encrypted gp3 storage. An Elastic IP anchors the public URL.\footnote{Synthetic demonstration: \url{https://52-63-176-69.sslip.io/score}. Health endpoint: \url{https://52-63-176-69.sslip.io/api/health}.} Caddy terminates TLS and redirects HTTP. Only ports 80 and 443 accept public traffic. SSH permits a single administrator address. Docker starts at boot with automatic container restarts. We disabled the initial six-hour shutdown timer. Continued availability depends on DNS and AWS plan coverage.
+We deployed release v1.1.1 in Sydney on an EC2 t3.small running Ubuntu 24.04.5 with 32 GiB of encrypted gp3 storage. During testing, Caddy terminated TLS and redirected HTTP. Only ports 80 and 443 accepted public traffic. SSH access was limited to one administrator address. We subsequently retired the instance and released its address. The measurements below describe the archived deployment.
 
 On 21 December 2026 an external browser verified TLS 1.3, authentication, model comparison, protected history and logout. The deployment passed its HTTPS health check 34 seconds after Compose startup, excluding image downloads. Three sequential standard requests with the same synthetic payload each returned a default probability of 0.04930. Median latency was 4.794 seconds (range 4.572--5.837), including network time. A point observation showed 664 MiB of host memory in use. These measurements cannot establish throughput or sustained availability. The form's separate built-in example returned 5.5\% and 7.0\% under the two modes.
 
@@ -81,7 +92,13 @@ The repository\footnote{\url{https://github.com/faizan-siddique193/home-credit-d
 python -m pip install -r requirements.txt
 python -m src.ml.splits
 python -m src.ml.model_selection
+python -m src.ml.research_benchmark
+python -m src.ml.paired_significance
+python -m src.ml.thin_file
+python -m src.ml.calibration
+python -m src.ml.app_input_model
 export IMAGE_TAG=v1.1.1
+docker compose pull
 docker compose up -d --no-build --wait
 bash ansible/verify.sh
 \end{verbatim}
@@ -89,10 +106,26 @@ bash ansible/verify.sh
 To test the published artifacts, set the release tag before pulling and use a clean Docker host. The last step requires a Linux Docker control node with the Ansible dependencies above. Release digests and run logs are archived under \texttt{docs/evidence}.
 
 \section{Limitations and Responsible Use}
-The standard model's maximum between-group recall differences were 2.57 percentage points by gender and 7.80 points by age band at 0.5. Low recall restricts interpretation of these descriptive gaps. A single split cannot establish stability across populations, time or lending policies. External validation should estimate uncertainty within each group and evaluate the consequences of false positives as well as missed defaults. The demonstration uses synthetic inputs. Scores and feature attributions should never determine credit eligibility.
+The standard model's maximum between-group recall differences were 2.57 percentage points by gender and 7.80 points by age band at 0.5. Low recall restricts interpretation of these descriptive gaps. We consulted holdout results when choosing the model family and exploring thresholds. This reuse may bias estimates for the selected configuration. We report descriptive differences without confidence intervals for the feature ablation. A single split cannot establish stability across populations, time or lending policies. External validation should estimate uncertainty within each group and evaluate the consequences of false positives as well as missed defaults. The demonstration uses synthetic inputs. Scores and feature attributions should never determine credit eligibility.
 
 \section{Conclusion}
 Removing external scores affected average precision more than switching between the two full-input classifiers. Calibration worsened measured probability error. A compact demonstration can reproduce the scoring workflow, but its evaluation must follow the inputs it actually collects.
+\section*{Acknowledgment}
+The author used OpenAI ChatGPT to assist with drafting and revising the manuscript and preparing the LaTeX source.
+\newpage
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+\onecolumn
+\renewcommand{\baselinestretch}{2}\normalsize
+\section*{Footnotes}
+\noindent Manuscript received \rule{1.2in}{0.4pt} (editor to complete).
+
+\noindent Faizan Siddique.
+
+\noindent 1. \url{https://www.kaggle.com/competitions/home-credit-default-risk/data}
+
+\noindent 2. \url{https://github.com/faizan-siddique193/home-credit-default-risk}
+\clearpage
+\section*{Figure Captions}
+\noindent Fig. 1. Public request path through Caddy on EC2. The PHP service owns session checks and persistent records.
 \end{document}
