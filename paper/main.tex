@@ -12,7 +12,7 @@
 \AddToHook{env/thebibliography/begin}{\renewcommand{\baselinestretch}{2}\selectfont}
 \begin{document}
 \title{How Much Ranking Performance Survives Missing Credit Scores? A Reproducible Home Credit Study}
-\author{Faizan Siddique}
+\author{Faizan Siddique\thanks{Faizan Siddique is with Air University, Islamabad, Pakistan. This research received no external funding.}}
 \maketitle
 \begin{abstract}
 Credit scoring benchmarks often include external risk scores that applicants cannot enter on a short web form. We measured how much predictive information a model loses when those scores are unavailable. We split 307,511 labeled Home Credit applications into training and evaluation sets, preserving the observed class proportions. Among the 61,503 evaluation cases, 8.07\% had payment difficulties. With all benchmark inputs, gradient boosting achieved average precision of 0.2512, compared with 0.2355 for logistic regression. Retraining the boosted model without three external scores reduced average precision to 0.1840. This decrease was more than four times the observed gain from changing classifiers. A separate model trained on 14 form fields achieved 0.1752. Sigmoid calibration increased mean squared probability error in both benchmark settings. At a probability threshold of 0.5, the full boosted model identified only 90 of 4,965 positive cases. These findings distinguish the value of collecting additional inputs from the choice of classifier and show why ranking performance alone cannot justify a lending threshold. The comparison concerns simulated feature removal on one split. Its relevance to applicants with limited credit histories requires independent evaluation.
@@ -115,12 +115,14 @@ The author used OpenAI ChatGPT to assist with drafting and revising the manuscri
 \newpage
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+% Define IncludeSubmissionSheets to append the journal submission sheets.
+\ifdefined\IncludeSubmissionSheets
 \onecolumn
 \renewcommand{\baselinestretch}{2}\normalsize
 \section*{Footnotes}
 \noindent Manuscript received \rule{1.2in}{0.4pt} (editor to complete).
 
-\noindent Faizan Siddique.
+\noindent Faizan Siddique is with Air University, Islamabad, Pakistan. This research received no external funding.
 
 \noindent 1. \url{https://www.kaggle.com/competitions/home-credit-default-risk/data}
 
@@ -128,4 +130,5 @@ The author used OpenAI ChatGPT to assist with drafting and revising the manuscri
 \clearpage
 \section*{Figure Captions}
 \noindent Fig. 1. Public request path through Caddy on EC2. The PHP service owns session checks and persistent records.
+\fi
 \end{document}

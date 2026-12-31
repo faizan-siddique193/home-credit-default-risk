@@ -12,8 +12,8 @@ The project plan targets IEEE Transactions on Computational Social Systems. This
 
 ## Before external submission
 
-Confirm affiliation and funding on the footnote sheet and review the AI assistance disclosure. Check institutional originality requirements. For a stronger journal submission, expand the comparison with recent work on credit information access and validate on a genuinely sparse-history cohort. Current claims apply only to simulated removal. This review used stored results and did not retrain models.
+Review the AI assistance disclosure. Check institutional originality requirements. For a stronger journal submission, expand the comparison with recent work on credit information access and validate on a genuinely sparse-history cohort. Current claims apply only to simulated removal. This review used stored results and did not retrain models.
 
 ## Overleaf verification
 
-The [revised Overleaf project](https://www.overleaf.com/project/6b362ea8323f9be3dbe7555b) produced the committed PDF. All five US Letter pages were rendered and reviewed. The first three pages use two columns, with references starting in the right column on page three. The last two sheets contain the footnotes and figure caption. The ZIP was rebuilt locally from the matching source. A second compilation matched the extracted text page by page after ignoring whitespace and U+FFFE extraction markers.
+The [revised Overleaf project](https://www.overleaf.com/project/6b362ea8323f9be3dbe7555b) produced the committed PDF. The three-page reading copy ends with references. The author confirmed Air University, Islamabad, Pakistan and no external funding. The first three pages match the text of the full Overleaf build. The two journal sheets are in [Submission Sheets](Submission_Sheets.pdf). Define IncludeSubmissionSheets before the document class to append them when compiling the source.
